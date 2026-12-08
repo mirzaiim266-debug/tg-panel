@@ -3,13 +3,11 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>پنل مدیریت تسهیلات بانکی | تیم گرافیک</title>
-<!-- کتابخانه‌های مورد نیاز برای اکسل و PDF -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
 :root{--bg:#090a0d;--card:#15171d;--ink:#f4f5f7;--muted:#9ba1ad;--line:#2c303a;--nav:#202126;--accent:#d9aa36;--green:#32b878;--red:#e15b68;--blue:#27b9ca;--shadow:0 12px 30px rgba(0,0,0,.24)}
 *{box-sizing:border-box}body{margin:0;background:#090a0d;color:#f4f5f7;font-family:Tahoma,Arial,sans-serif;font-size:14px;font-weight:600}
-/* استایل صفحه لاگین */
 #loginScreen{position:fixed;inset:0;background:#090a0d;display:flex;align-items:center;justify-content:center;z-index:1000;flex-direction:column}
 .login-box{background:#1b1e26;border:1px solid #d5aa45;padding:30px;border-radius:16px;width:100%;max-width:400px;text-align:center}
 .login-box input{width:100%;padding:12px;margin:15px 0;border-radius:8px;border:1px solid #3a3f4b;background:#20232b;color:#fff;text-align:center}
@@ -58,7 +56,7 @@ button.small{padding:6px 9px;font-size:11px}
 #metrics .card:nth-child(5){border-color:#3c315b;background:linear-gradient(110deg,#191526,#15171d)}#metrics .card:nth-child(5):before{background:#3a285e}
 #metrics .card:nth-child(6){border-color:#4b3540;background:linear-gradient(110deg,#21161c,#15171d)}#metrics .card:nth-child(6):before{background:#52283b}
 .metric-label{color:#aeb4c0;font-size:11px;font-weight:700;margin-bottom:10px}
-.metric{font-size:20px;color:#f7f8fa;font-weight:900}
+.metric{font-size:20px;color:#f7f8fa;font-weight:900;font-variant-numeric:tabular-nums}
 .metric small{font-size:10px;color:#9299a6}
 .metric-foot{color:#8f96a3;font-size:10px;margin-top:8px}
 .grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}
@@ -84,7 +82,8 @@ tbody tr:hover{background:#202630}
 .pill.paid{background:#163b2d;color:#64d9a1}
 .pill.pending{background:#40351b;color:#e7c46a}
 .pill.late{background:#48252c;color:#f18a95}
-.amount{font-variant-numeric:tabular-nums}
+.amount{font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
+.date-col{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
 .empty{padding:25px;text-align:center;color:#9ba1ad}
 .modalback{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:15px;z-index:100}
 .modal{background:#1b1e26;color:#f4f5f7;border:1px solid #d5aa45;border-radius:16px;padding:20px;width:min(560px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 70px #0005}
@@ -99,11 +98,11 @@ tbody tr:hover{background:#202630}
 .contractcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .contract{background:#171a21;color:#f0f2f5;border:1px solid #30343e;border-radius:12px;padding:14px}
 .contract strong{display:block;margin-bottom:7px}
-.contract .big{font-size:17px;font-weight:bold;margin:9px 0}
+.contract .big{font-size:17px;font-weight:bold;margin:9px 0;font-variant-numeric:tabular-nums}
 footer{padding:18px;text-align:center;color:#747b88;font-size:11px;font-weight:600}
 .report-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
 .report-card{background:#171a21;color:#f3f4f6;border:1px solid #30343e;border-radius:12px;padding:15px}
-.report-card b{display:block;font-size:19px;margin-top:8px;color:#f2c45d}
+.report-card b{display:block;font-size:19px;margin-top:8px;color:#f2c45d;font-variant-numeric:tabular-nums}
 .report-card span{font-size:11px;color:#9ba1ad}
 .report-note{background:#292316;color:#e6d39c;border:1px solid #5b4926;padding:10px 12px;border-radius:10px;line-height:1.9;margin:12px 0;font-size:11px}
 .tag-active{background:#163b2d;color:#64d9a1}
@@ -118,10 +117,6 @@ footer{padding:18px;text-align:center;color:#747b88;font-size:11px;font-weight:6
 .db-status-box.ok{background:#163b2d;border:1px solid #2e7a4f;color:#a8e6c5}
 .db-status-box.err{background:#3b1618;border:1px solid #7a2e33;color:#ffb3ba}
 .db-status-box.info{background:#282317;border:1px solid #655027;color:#e8d8a8}
-.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
-.kv>div{background:#20232b;border:1px solid #30343e;border-radius:8px;padding:10px 12px}
-.kv b{display:block;font-size:16px;color:#f2c45d;margin-top:4px}
-.kv span{font-size:10px;color:#9ba1ad}
 .pagination{display:flex;justify-content:center;gap:8px;margin-top:15px;align-items:center}
 .pagination button{padding:6px 12px;font-size:12px;background:#272a33;border:1px solid #373b46;color:#fff;border-radius:6px;cursor:pointer}
 .pagination button:disabled{opacity:0.5;cursor:not-allowed}
@@ -183,7 +178,7 @@ footer{padding:18px;text-align:center;color:#747b88;font-size:11px;font-weight:6
 </header>
 <div class="wrap">
  <div class="alert-box" id="alertBox"></div>
- <div class="notice"><b>توجه:</b> نسخه ۶ (لاگین، اعلان‌ها، اکسل، PDF، صفحه‌بندی). برای همگام‌سازی، پنل هر ۱۵ ثانیه خودکار چک می‌کند.</div>
+ <div class="notice"><b>توجه:</b> نسخه ۶.۱ (اصلاح نمایش تاریخ‌ها، اکسل و PDF).</div>
 
  <section id="dashboard">
   <div class="cards" id="metrics"></div>
@@ -267,7 +262,7 @@ footer{padding:18px;text-align:center;color:#747b88;font-size:11px;font-weight:6
   <div class="card"><h3 class="section-title">تنظیمات ایمیل</h3><div id="mailStatus" class="smallnote">تنظیم نشده.</div></div>
  </section>
 
- <footer>پنل تسهیلات · نسخه ۶ · ساخته شده توسط تیم گرافیک</footer>
+ <footer>پنل تسهیلات · نسخه ۶.۱ · ساخته شده توسط تیم گرافیک</footer>
 </div>
 </main>
 </div>
@@ -293,7 +288,6 @@ let dbReady=false, dbSyncTimer=null, autoSyncInterval=null;
 let rows=loadData(), editingIndex=null;
 let commitments=loadCommitments(), commitEditingIndex=null;
 
-// صفحه‌بندی
 let currentPage = 1;
 const pageSize = 20;
 let filteredRows = [];
@@ -314,7 +308,6 @@ function attemptLogin() {
   const tk = document.getElementById('loginTokenInput').value.trim();
   if(!tk) return;
   localStorage.setItem(DB_SETTINGS_KEY, JSON.stringify({endpoint: DEFAULT_DB_ENDPOINT, token: tk}));
-  // تست توکن
   requestDatabaseJSONP('getData', {test:'1'}).then(() => {
     document.getElementById('loginScreen').style.display = 'none';
     document.getElementById('mainApp').style.display = 'flex';
@@ -340,7 +333,6 @@ function initApp() {
   loadSharedDatabase();
 }
 
-// (بقیه توابع دقیقاً مثل نسخه ۵ هستند، فقط بخش رندر همه اقساط و خروجی‌ها آپدیت شده‌اند)
 let dbJsonpCounter=0;
 function requestDatabaseJSONP(action,extra={}){
  return new Promise((resolve,reject)=>{
@@ -383,7 +375,7 @@ async function loadSharedDatabase(isAuto=false){
      localStorage.setItem(STORAGE_KEY,JSON.stringify(rows));
      localStorage.setItem(COMMIT_KEY,JSON.stringify(commitments));
      renderAll();
-     checkAlerts(); // بررسی اعلان‌ها
+     checkAlerts();
    }
    if(!isAuto) setDatabaseStatus('دریافت شد: '+rows.length+' قسط.','ok');
    setConnBadge('online','● متصل');
@@ -475,9 +467,8 @@ function sum(arr,key){return arr.reduce((a,r)=>a+num(r[key]),0)}
 
 function checkAlerts() {
   const alerts = [];
-  const soon = rows.filter(r => !isPaid(r) && dateKey(r.due) >= dateKey(today) && dateKey(r.due) <= dateKey('1405/09/16')); // ۷ روز آینده
+  const soon = rows.filter(r => !isPaid(r) && dateKey(r.due) >= dateKey(today) && dateKey(r.due) <= dateKey('1405/09/16'));
   if (soon.length > 0) alerts.push(`${soon.length} قسط تا ۷ روز آینده سررسید دارند.`);
-  
   const activeCommits = commitments.filter(c => c.status === 'فعال' && c.due && dateKey(c.due) >= dateKey(today) && dateKey(c.due) <= dateKey('1405/09/16'));
   if (activeCommits.length > 0) alerts.push(`${activeCommits.length} تعهد (چک/ضمانت‌نامه) تا ۷ روز آینده سررسید دارند.`);
 
@@ -501,7 +492,7 @@ function renderDashboard(){
  document.getElementById('statusSummary').innerHTML=`<div class="bankrow"><span>پرداخت‌شده</span><b>${paid.length} · ${fmt(paidSum)}</b></div><div class="bar"><span style="width:${total?paidSum/total*100:0}%;background:var(--green)"></span></div><div class="bankrow"><span>باقی‌مانده</span><b>${pending.length} · ${fmt(remain)}</b></div><div class="bar"><span style="width:${total?remain/total*100:0}%;background:var(--accent)"></span></div>`;
  
  let next=pending.slice().sort((a,b)=>dateKey(a.due).localeCompare(dateKey(b.due))).slice(0,6);
- document.getElementById('upcoming').innerHTML=tableHTML(next,['بانک','قرارداد','قسط','سررسید','مبلغ','وضعیت'],r=>`<td>${r.bank}</td><td>${r.contract}</td><td>${r.installment}</td><td>${r.due}</td><td class="amount">${fmt(r.amount)}</td><td>${statusHTML(r)}</td>`);
+ document.getElementById('upcoming').innerHTML=tableHTML(next,['بانک','قرارداد','قسط','سررسید','مبلغ','وضعیت'],r=>`<td>${r.bank}</td><td>${r.contract}</td><td>${r.installment}</td><td class="date-col">${r.due}</td><td class="amount">${fmt(r.amount)}</td><td>${statusHTML(r)}</td>`);
  
  const months={};
  pending.forEach(r=>{const m=(r.due||'').slice(0,7);if(m)months[m]=(months[m]||0)+num(r.amount)});
@@ -526,7 +517,6 @@ function renderAllInstallments(){
    return true;
  });
 
- // صفحه‌بندی
  const totalPages = Math.ceil(filteredRows.length / pageSize);
  if (currentPage > totalPages) currentPage = Math.max(1, totalPages);
  const start = (currentPage - 1) * pageSize;
@@ -534,12 +524,11 @@ function renderAllInstallments(){
  const pageRows = filteredRows.slice(start, end);
 
  document.getElementById('allInstallmentRows').innerHTML=pageRows.length?pageRows.map(r=>`
- <tr><td>${r.bank}</td><td>${r.contract}</td><td>${r.installment}</td><td>${r.due}</td>
+ <tr><td>${r.bank}</td><td>${r.contract}</td><td>${r.installment}</td><td class="date-col">${r.due}</td>
  <td class="amount">${fmt(r.principal)}</td><td class="amount">${fmt(r.interest)}</td><td class="amount"><b>${fmt(r.amount)}</b></td>
  <td>${statusHTML(r)}</td><td><button class="small primary" onclick="markPaid(${r._i})">${isPaid(r)?'ویرایش':'پرداخت'}</button> <button class="small" onclick="editRow(${r._i})">ویرایش</button></td></tr>
  `).join(''):'<tr><td colspan="9" class="empty">موردی یافت نشد.</td></tr>';
 
- // دکمه‌های صفحه‌بندی
  const pagDiv = document.getElementById('allPagination');
  if (totalPages > 1) {
    pagDiv.innerHTML = `
@@ -568,14 +557,14 @@ function renderMonthly(){
  if(sel&&!sel.dataset.ready){let months=[...new Set(rows.filter(r=>!isPaid(r)).map(r=>r.due.slice(0,7)))].sort();sel.innerHTML='<option value="">همه ماه‌ها</option>'+months.map(m=>`<option value="${m}">${m}</option>`).join('');sel.dataset.ready='1'}
  let month=sel?.value||'',arr=rows.filter(r=>!isPaid(r)&&(!month||r.due.startsWith(month))).sort((a,b)=>dateKey(a.due).localeCompare(dateKey(b.due)));
  document.getElementById('monthlyMetrics').innerHTML=`<div class="card"><div class="metric-label">اقساط</div><div class="metric">${arr.length}</div></div><div class="card"><div class="metric-label">جمع</div><div class="metric">${fmt(sum(arr,'amount'))}</div></div>`;
- document.getElementById('monthlyRows').innerHTML=arr.map(r=>`<tr><td>${r.due}</td><td>${r.bank}</td><td>${r.contract}</td><td>${r.installment}</td><td>${fmt(r.amount)}</td><td>${statusHTML(r)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">موردی نیست</td></tr>';
+ document.getElementById('monthlyRows').innerHTML=arr.map(r=>`<tr><td class="date-col">${r.due}</td><td>${r.bank}</td><td>${r.contract}</td><td>${r.installment}</td><td>${fmt(r.amount)}</td><td>${statusHTML(r)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">موردی نیست</td></tr>';
 }
 function renderCommitments(){
  const type=document.getElementById('commitTypeFilter').value,status=document.getElementById('commitStatusFilter').value,q=document.getElementById('commitSearch').value.toLowerCase();
  const arr=commitments.map((c,i)=>({...c,_i:i})).filter(c=>(!type||c.type===type)&&(!status||c.status===status)&&(!q||[c.title,c.counterparty].join(' ').toLowerCase().includes(q)));
  const active=commitments.filter(c=>c.status==='فعال');
  document.getElementById('commitMetrics').innerHTML=[['تعهدات فعال',active.length],['مبلغ فعال',fmt(active.reduce((a,c)=>a+num(c.amount),0))]].map(x=>`<div class="card"><div class="metric-label">${x[0]}</div><div class="metric">${x[1]}</div></div>`).join('');
- document.getElementById('commitRows').innerHTML=arr.length?arr.map(c=>`<tr><td>${c.type}</td><td>${c.title}</td><td>${c.bank}</td><td>${c.counterparty}</td><td>${fmt(c.amount)}</td><td>${c.due||'—'}</td><td><span class="pill">${c.status}</span></td><td><button class="small" onclick="editCommit(${c._i})">ویرایش</button> <button class="small danger" onclick="deleteCommit(${c._i})">حذف</button></td></tr>`).join(''):'<tr><td colspan="8" class="empty">موردی نیست</td></tr>';
+ document.getElementById('commitRows').innerHTML=arr.length?arr.map(c=>`<tr><td>${c.type}</td><td>${c.title}</td><td>${c.bank}</td><td>${c.counterparty}</td><td>${fmt(c.amount)}</td><td class="date-col">${c.due||'—'}</td><td><span class="pill">${c.status}</span></td><td><button class="small" onclick="editCommit(${c._i})">ویرایش</button> <button class="small danger" onclick="deleteCommit(${c._i})">حذف</button></td></tr>`).join(''):'<tr><td colspan="8" class="empty">موردی نیست</td></tr>';
 }
 function renderReports(){
  let lr=rows.filter(r=>!isPaid(r)), commitRemain=commitments.filter(c=>c.status==='فعال').reduce((a,c)=>a+num(c.amount),0);
@@ -624,15 +613,26 @@ function saveModal(){
 function downloadExcel(type){
  let data=[], name='report.xlsx';
  if(type==='installments'){
-   data = filteredRows.map(r=>({ 'بانک':r.bank, 'شماره قرارداد':r.contract, 'قسط':r.installment, 'سررسید':r.due, 'اصل':r.principal, 'بهره':r.interest, 'مبلغ کل':r.amount, 'وضعیت':r.status, 'تاریخ پرداخت':r.paidDate }));
+   // تبدیل صریح به متن برای جلوگیری از تغییر تاریخ توسط اکسل
+   data = filteredRows.map(r=>({ 
+     'بانک': String(r.bank), 
+     'شماره قرارداد': String(r.contract), 
+     'قسط': String(r.installment), 
+     'سررسید': String(r.due), 
+     'اصل': Number(r.principal), 
+     'بهره': Number(r.interest), 
+     'مبلغ کل': Number(r.amount), 
+     'وضعیت': String(r.status), 
+     'تاریخ پرداخت': String(r.paidDate || '') 
+   }));
    name = 'All_Installments.xlsx';
  } else if(type==='monthly'){
    let month=document.getElementById('monthFilter').value;
    let arr=rows.filter(r=>!isPaid(r)&&(!month||r.due.startsWith(month)));
-   data = arr.map(r=>({ 'سررسید':r.due, 'بانک':r.bank, 'قرارداد':r.contract, 'قسط':r.installment, 'مبلغ':r.amount, 'وضعیت':r.status }));
+   data = arr.map(r=>({ 'سررسید': String(r.due), 'بانک': String(r.bank), 'قرارداد': String(r.contract), 'قسط': String(r.installment), 'مبلغ': Number(r.amount), 'وضعیت': String(r.status) }));
    name = 'Monthly_Plan.xlsx';
  } else if(type==='commitments'){
-   data = commitments.map(c=>({ 'نوع':c.type, 'عنوان':c.title, 'بانک':c.bank, 'ذی‌نفع':c.counterparty, 'مبلغ':c.amount, 'سررسید':c.due, 'وضعیت':c.status }));
+   data = commitments.map(c=>({ 'نوع': String(c.type), 'عنوان': String(c.title), 'بانک': String(c.bank), 'ذی‌نفع': String(c.counterparty), 'مبلغ': Number(c.amount), 'سررسید': String(c.due), 'وضعیت': String(c.status) }));
    name = 'Commitments.xlsx';
  } else if(type==='reports'){
    let lr=rows.filter(r=>!isPaid(r)), commitRemain=commitments.filter(c=>c.status==='فعال').reduce((a,c)=>a+num(c.amount),0);
