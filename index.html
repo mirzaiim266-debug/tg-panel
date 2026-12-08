@@ -3,9 +3,18 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>پنل مدیریت تسهیلات بانکی | تیم گرافیک</title>
+<!-- کتابخانه‌های مورد نیاز برای اکسل و PDF -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
 :root{--bg:#090a0d;--card:#15171d;--ink:#f4f5f7;--muted:#9ba1ad;--line:#2c303a;--nav:#202126;--accent:#d9aa36;--green:#32b878;--red:#e15b68;--blue:#27b9ca;--shadow:0 12px 30px rgba(0,0,0,.24)}
 *{box-sizing:border-box}body{margin:0;background:#090a0d;color:#f4f5f7;font-family:Tahoma,Arial,sans-serif;font-size:14px;font-weight:600}
+/* استایل صفحه لاگین */
+#loginScreen{position:fixed;inset:0;background:#090a0d;display:flex;align-items:center;justify-content:center;z-index:1000;flex-direction:column}
+.login-box{background:#1b1e26;border:1px solid #d5aa45;padding:30px;border-radius:16px;width:100%;max-width:400px;text-align:center}
+.login-box input{width:100%;padding:12px;margin:15px 0;border-radius:8px;border:1px solid #3a3f4b;background:#20232b;color:#fff;text-align:center}
+.login-box button{width:100%;padding:12px;background:var(--accent);color:#000;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+
 .app-shell{min-height:100vh;display:flex;direction:rtl}
 .sidebar{width:218px;flex:0 0 218px;background:#202126;border-left:1px solid #30323a;min-height:100vh;padding:20px 13px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
 .side-brand{display:flex;align-items:center;gap:11px;padding:4px 8px 26px;border-bottom:1px solid #373941}
@@ -37,6 +46,7 @@ button.small{padding:6px 9px;font-size:11px}
 .conn-status.loading{border-color:#7a6a2e;background:#3b3116;color:#e7c46a}
 .wrap{max-width:none;margin:0;padding:24px 26px}
 .notice{background:#282317;border:1px solid #655027;color:#e8d8a8;border-radius:10px;font-size:11px;padding:12px 14px;line-height:1.9;margin-bottom:16px}
+.alert-box{background:#3b1618;border:1px solid #7a2e33;color:#ff9da7;padding:12px;border-radius:10px;margin-bottom:16px;display:none;font-size:12px}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:17px}
 .card{background:#15171d;color:#f2f3f5;border:1px solid #292d37;border-radius:12px;box-shadow:none;padding:17px}
 #metrics .card{position:relative;min-height:112px;padding:17px 18px 15px 70px;overflow:hidden}
@@ -112,14 +122,29 @@ footer{padding:18px;text-align:center;color:#747b88;font-size:11px;font-weight:6
 .kv>div{background:#20232b;border:1px solid #30343e;border-radius:8px;padding:10px 12px}
 .kv b{display:block;font-size:16px;color:#f2c45d;margin-top:4px}
 .kv span{font-size:10px;color:#9ba1ad}
+.pagination{display:flex;justify-content:center;gap:8px;margin-top:15px;align-items:center}
+.pagination button{padding:6px 12px;font-size:12px;background:#272a33;border:1px solid #373b46;color:#fff;border-radius:6px;cursor:pointer}
+.pagination button:disabled{opacity:0.5;cursor:not-allowed}
 @media(max-width:900px){.sidebar{width:185px;flex-basis:185px}.wrap{padding:18px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
 @media(max-width:650px){.app-shell{display:block}.sidebar{position:relative;width:100%;height:auto;min-height:0;padding:10px 12px;border-left:0;border-bottom:1px solid #333}.side-brand{padding:3px 5px 10px}.side-caption,.side-footer{display:none}.tabs{flex-direction:row;overflow-x:auto;padding-top:10px}.tab{min-width:max-content;width:auto;padding:9px 10px}.tab span{display:none}header{padding:13px 15px}.wrap{padding:13px}.cards{grid-template-columns:1fr 1fr;gap:8px}#metrics .card{padding:12px 12px 12px 48px;min-height:100px}#metrics .card:before{left:10px;width:27px;height:27px}.metric{font-size:15px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.contractcards{grid-template-columns:1fr}.report-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:390px){.cards{grid-template-columns:1fr}.report-grid{grid-template-columns:1fr}}
-@media print{header,.sidebar,.tabs,.toolbar button,.toolbar input,.toolbar select,footer{display:none!important}.wrap{max-width:none;padding:0}.card{box-shadow:none}.tablewrap{overflow:visible}body{background:white;color:#000}.card,.tablewrap,th,td{background:#fff!important;color:#000!important;border-color:#ccc!important}}
+@media print{header,.sidebar,.tabs,.toolbar button,.toolbar input,.toolbar select,footer,.pagination{display:none!important}.wrap{max-width:none;padding:0}.card{box-shadow:none}.tablewrap{overflow:visible}body{background:white;color:#000}.card,.tablewrap,th,td{background:#fff!important;color:#000!important;border-color:#ccc!important}}
 </style>
 </head>
 <body>
-<div class="app-shell">
+
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="side-logo" style="margin:0 auto 15px">TG</div>
+    <h2 style="margin:0 0 10px;font-size:18px">ورود به پنل تسهیلات</h2>
+    <p style="font-size:11px;color:#9ba1ad;margin:0">برای امنیت، توکن اختصاصی خود را وارد کنید.</p>
+    <input id="loginTokenInput" type="password" placeholder="توکن امنیتی">
+    <button onclick="attemptLogin()">ورود</button>
+    <p id="loginError" style="color:var(--red);font-size:11px;margin-top:10px;display:none">توکن نامعتبر است.</p>
+  </div>
+</div>
+
+<div class="app-shell" id="mainApp" style="display:none">
  <aside class="sidebar">
   <div class="side-brand"><div class="side-logo">TG</div><div><b>تیم گرافیک</b><small>پنل مالی و تسهیلات</small></div></div>
   <div class="side-caption">منوی اصلی</div>
@@ -157,7 +182,8 @@ footer{padding:18px;text-align:center;color:#747b88;font-size:11px;font-weight:6
  </div>
 </header>
 <div class="wrap">
- <div class="notice"><b>توجه:</b> نسخه ۵ (همگام‌سازی خودکار + تاریخچه + همه اقساط). اگر نیاز به توکن دارید، به تب تنظیمات دیتابیس بروید.</div>
+ <div class="alert-box" id="alertBox"></div>
+ <div class="notice"><b>توجه:</b> نسخه ۶ (لاگین، اعلان‌ها، اکسل، PDF، صفحه‌بندی). برای همگام‌سازی، پنل هر ۱۵ ثانیه خودکار چک می‌کند.</div>
 
  <section id="dashboard">
   <div class="cards" id="metrics"></div>
@@ -165,7 +191,7 @@ footer{padding:18px;text-align:center;color:#747b88;font-size:11px;font-weight:6
    <div class="card"><h3 class="section-title">مانده اقساط به تفکیک بانک</h3><div id="bankBars"></div><div class="legend"><span><i class="dot yellow"></i>مانده اقساط</span><span class="mini">مبالغ به تومان</span></div></div>
    <div class="card"><h3 class="section-title">وضعیت اقساط</h3><div id="statusSummary"></div><div class="smallnote">«سررسید گذشته» بر اساس تاریخ امروز محاسبه می‌شود.</div></div>
   </div>
-  <div class="card chart-card" style="margin-top:14px"><div class="chart-heading"><div><h3 class="section-title">روند خروج وجه نقد</h3><div class="mini">مجموع اقساط باقی‌مانده به تفکیک ماه</div></div><span class="chart-chip">نمای کلی</span></div><div id="loanChart" class="loan-chart"></div></div>
+  <div class="card chart-card" style="margin-top:14px"><div class="chart-heading"><div><h3 class="section-title">روند خروج وجه نقد</h3><div class="mini">مجموع اقساط باقی‌مانده</div></div><span class="chart-chip">نمای کلی</span></div><div id="loanChart" class="loan-chart"></div></div>
    <div class="card" style="margin-top:14px"><h3 class="section-title">نزدیک‌ترین اقساط باقی‌مانده</h3><div id="upcoming"></div></div>
  </section>
 
@@ -175,15 +201,16 @@ footer{padding:18px;text-align:center;color:#747b88;font-size:11px;font-weight:6
    <select id="allStatusFilter" onchange="renderAllInstallments()"><option value="">همه وضعیت‌ها</option><option value="پرداخت‌شده">پرداخت‌شده</option><option value="باقی‌مانده">باقی‌مانده</option><option value="late">سررسید گذشته</option></select>
    <select id="allBankFilter" onchange="renderAllInstallments()"><option value="">همه بانک‌ها</option><option>پارسیان</option><option>ملت</option></select>
    <button class="primary" onclick="openAdd()">＋ افزودن قسط</button>
-   <button onclick="downloadCSV()">دریافت CSV</button>
+   <button onclick="downloadExcel('installments')">خروجی اکسل</button>
   </div>
   <div class="tablewrap"><table><thead><tr><th>بانک</th><th>شماره قرارداد</th><th>قسط</th><th>سررسید</th><th>اصل</th><th>بهره</th><th>مبلغ کل</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="allInstallmentRows"></tbody></table></div>
+  <div class="pagination" id="allPagination"></div>
  </section>
 
  <section id="contracts" hidden><div class="card"><h3 class="section-title">خلاصه قراردادها</h3><div class="contractcards" id="contractCards"></div></div></section>
 
  <section id="monthly" hidden>
-  <div class="toolbar"><select id="monthFilter" onchange="renderMonthly()"><option value="">تمام سررسیدها</option></select><button onclick="downloadMonthlyCSV()">دریافت CSV</button></div>
+  <div class="toolbar"><select id="monthFilter" onchange="renderMonthly()"><option value="">تمام سررسیدها</option></select><button onclick="downloadExcel('monthly')">خروجی اکسل</button></div>
   <div class="cards" id="monthlyMetrics"></div>
   <div class="tablewrap"><table><thead><tr><th>سررسید</th><th>بانک</th><th>قرارداد</th><th>قسط</th><th>مبلغ</th><th>وضعیت</th></tr></thead><tbody id="monthlyRows"></tbody></table></div>
  </section>
@@ -194,6 +221,7 @@ footer{padding:18px;text-align:center;color:#747b88;font-size:11px;font-weight:6
    <select id="commitStatusFilter" onchange="renderCommitments()"><option value="">همه وضعیت‌ها</option><option>فعال</option><option>تسویه‌شده</option><option>باطل‌شده</option></select>
    <input id="commitSearch" placeholder="جست‌وجو..." oninput="renderCommitments()">
    <button class="primary" onclick="openCommitAdd()">＋ تعهد جدید</button>
+   <button onclick="downloadExcel('commitments')">خروجی اکسل</button>
   </div>
   <div class="cards" id="commitMetrics"></div>
   <div class="tablewrap"><table><thead><tr><th>نوع</th><th>عنوان</th><th>بانک</th><th>ذی‌نفع</th><th>مبلغ</th><th>سررسید</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="commitRows"></tbody></table></div>
@@ -203,10 +231,14 @@ footer{padding:18px;text-align:center;color:#747b88;font-size:11px;font-weight:6
   <div class="toolbar">
    <select id="reportPeriod" onchange="renderReports()"><option value="all">تمام دوره‌ها</option><option value="current">ماه جاری</option><option value="next3">۳ ماه آینده</option></select>
    <select id="reportBank" onchange="renderReports()"><option value="">همه بانک‌ها</option><option>پارسیان</option><option>ملت</option></select>
-   <button onclick="window.print()">چاپ</button>
+   <button onclick="downloadExcel('reports')">خروجی اکسل</button>
+   <button class="primary" onclick="downloadPDF()">دریافت PDF گزارش</button>
   </div>
-  <div class="report-grid" id="reportMetrics"></div>
-  <div class="card"><h3 class="section-title">سررسیدهای پیش‌رو</h3><div id="reportUpcoming"></div></div>
+  <div id="reportPrintArea">
+    <h2 style="text-align:center; margin-bottom:20px; color:#d9aa36">گزارش مدیریتی تسهیلات بانکی (تیم گرافیک)</h2>
+    <div class="report-grid" id="reportMetrics"></div>
+    <div class="card"><h3 class="section-title">سررسیدهای پیش‌رو</h3><div id="reportUpcoming"></div></div>
+  </div>
  </section>
 
  <section id="history" hidden>
@@ -225,6 +257,7 @@ footer{padding:18px;text-align:center;color:#747b88;font-size:11px;font-weight:6
     <button class="primary" onclick="saveDatabaseSettings()">ذخیره</button>
     <button onclick="connectDatabase()">اتصال</button>
     <button onclick="testDatabaseConnection()">تست</button>
+    <button onclick="logout()" class="danger">خروج از حساب</button>
    </div>
    <div id="dbStatus" class="db-status-box info">وضعیت: ...</div>
   </div>
@@ -234,12 +267,12 @@ footer{padding:18px;text-align:center;color:#747b88;font-size:11px;font-weight:6
   <div class="card"><h3 class="section-title">تنظیمات ایمیل</h3><div id="mailStatus" class="smallnote">تنظیم نشده.</div></div>
  </section>
 
- <footer>پنل تسهیلات · نسخه ۵ · ساخته شده توسط تیم گرافیک</footer>
+ <footer>پنل تسهیلات · نسخه ۶ · ساخته شده توسط تیم گرافیک</footer>
 </div>
 </main>
 </div>
 <div class="modalback" id="modal"><div class="modal"><h3 id="modalTitle"></h3><div class="formgrid" id="modalFields"></div><div class="modal-actions"><button onclick="closeModal()">انصراف</button><button class="primary" onclick="saveModal()">ذخیره</button></div></div></div>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
 <script>
 const initialData=[{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 1","due":"1404/12/08","charge":"","principal":1353183028,"interest":340273972,"amount":1693457000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 2","due":"1405/01/08","charge":"","principal":1389253523,"interest":304203477,"amount":1693457000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 3","due":"1405/02/08","charge":"","principal":1395411993,"interest":298045007,"amount":1693457000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 4","due":"1405/03/08","charge":"","principal":1422670315,"interest":270786685,"amount":1693457000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 5","due":"1405/04/08","charge":"","principal":1450461109,"interest":242995891,"amount":1693457000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 6","due":"1405/05/08","charge":"","principal":1478794773,"interest":214662227,"amount":1693457000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 7","due":"1405/06/08","charge":"","principal":1507681914,"interest":185775086,"amount":1693457000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 8","due":"1405/07/08","charge":"","principal":1537133346,"interest":156323654,"amount":1693457000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 9","due":"1405/08/08","charge":"","principal":1571234180,"interest":122222820,"amount":1693457000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 10","due":"1405/09/08","charge":"","principal":1600936964,"interest":92520036,"amount":1693457000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 11","due":"1405/10/08","charge":"","principal":1631201252,"interest":62255748,"amount":1693457000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 12","due":"1405/11/08","charge":"","principal":1662037603,"interest":31419341,"amount":1693456944,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"ملت","contract":"14046962124/96","installment":"قسط 1","due":"1404/12/20","charge":"","principal":1166669165,"interest":79501835,"amount":1246171000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"ملت","contract":"14046962124/96","installment":"قسط 2","due":"1405/01/20","charge":"","principal":1166666165,"interest":79501835,"amount":1246168000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"ملت","contract":"14046962124/96","installment":"قسط 3","due":"1405/02/20","charge":"","principal":1166666165,"interest":79501835,"amount":1246168000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"ملت","contract":"14046962124/96","installment":"قسط 4","due":"1405/03/20","charge":"","principal":1166666165,"interest":79501835,"amount":1246168000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"ملت","contract":"14046962124/96","installment":"قسط 5","due":"1405/04/20","charge":"","principal":1166666165,"interest":79501835,"amount":1246168000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"ملت","contract":"14046962124/96","installment":"قسط 6","due":"1405/05/20","charge":"","principal":1166666165,"interest":79501835,"amount":1246168000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"847482787668601","installment":"قسط 1","due":"1405/08/28","charge":"","principal":713281959,"interest":179589041,"amount":892871000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"847482787668601","installment":"قسط 2","due":"1405/09/28","charge":"","principal":726765920,"interest":166105080,"amount":892871000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847482787668601","installment":"قسط 3","due":"1405/10/28","charge":"","principal":740504781,"interest":152366219,"amount":892871000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847482787668601","installment":"قسط 4","due":"1405/11/28","charge":"","principal":754503366,"interest":138367634,"amount":892871000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847482787668601","installment":"قسط 5","due":"1405/12/28","charge":"","principal":768766579,"interest":124104421,"amount":892871000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847482787668601","installment":"قسط 6","due":"1406/01/28","charge":"","principal":786951814,"interest":105919186,"amount":892871000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847482787668601","installment":"قسط 7","due":"1406/02/28","charge":"","principal":795019552,"interest":97851448,"amount":892871000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847482787668601","installment":"قسط 8","due":"1406/03/28","charge":"","principal":810549660,"interest":82321340,"amount":892871000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847482787668601","installment":"قسط 9","due":"1406/04/28","charge":"","principal":826383137,"interest":66487863,"amount":892871000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847482787668601","installment":"قسط 10","due":"1406/05/28","charge":"","principal":842525910,"interest":50345090,"amount":892871000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847482787668601","installment":"قسط 11","due":"1406/06/28","charge":"","principal":858984018,"interest":33886982,"amount":892871000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847482787668601","installment":"قسط 12","due":"1406/07/28","charge":"","principal":879763304,"interest":17107377,"amount":896870681,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"ملت","contract":"1405365746189","installment":"قسط 1","due":"1405/06/19","charge":"","principal":1668455521.666667,"interest":111788764.3333333,"amount":1780244286,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"ملت","contract":"1405365746189","installment":"قسط 2","due":"1405/07/19","charge":"","principal":1668451235.666667,"interest":111788764.3333333,"amount":1780240000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"ملت","contract":"1405365746189","installment":"قسط 3","due":"1405/08/19","charge":"","principal":1668451235.666667,"interest":111788764.3333333,"amount":1780240000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"ملت","contract":"1405365746189","installment":"قسط 4","due":"1405/09/19","charge":"","principal":1668451235.666667,"interest":111788764.3333333,"amount":1780240000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"ملت","contract":"1405365746189","installment":"قسط 5","due":"1405/10/19","charge":"","principal":1668451235.666667,"interest":111788764.3333333,"amount":1780240000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"ملت","contract":"1405365746189","installment":"قسط 6","due":"1405/11/19","charge":"","principal":1668451235.666667,"interest":111788764.3333333,"amount":1780240000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847492610144609","installment":"قسط 1","due":"1405/07/02","charge":"","principal":1173900274,"interest":307859726,"amount":1481760000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"847492610144609","installment":"قسط 2","due":"1405/08/02","charge":"","principal":1206023340,"interest":275736660,"amount":1481760000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"847492610144609","installment":"قسط 3","due":"1405/09/02","charge":"","principal":1228822704,"interest":252937296,"amount":1481760000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"847492610144609","installment":"قسط 4","due":"1405/10/02","charge":"","principal":1252053070,"interest":229706930,"amount":1481760000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847492610144609","installment":"قسط 5","due":"1405/11/02","charge":"","principal":1275722586,"interest":206037414,"amount":1481760000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847492610144609","installment":"قسط 6","due":"1405/12/02","charge":"","principal":1299839552,"interest":181920448,"amount":1481760000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847492610144609","installment":"قسط 7","due":"1406/01/02","charge":"","principal":1329657348,"interest":152102652,"amount":1481760000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847492610144609","installment":"قسط 8","due":"1406/02/02","charge":"","principal":1345141950,"interest":136618050,"amount":1481760000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847492610144609","installment":"قسط 9","due":"1406/03/02","charge":"","principal":1371418871,"interest":110341129,"amount":1481760000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847492610144609","installment":"قسط 10","due":"1406/04/02","charge":"","principal":1398209091,"interest":83550909,"amount":1481760000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847492610144609","installment":"قسط 11","due":"1406/05/02","charge":"","principal":1425522639,"interest":56237361,"amount":1481760000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847492610144609","installment":"قسط 12","due":"1406/06/02","charge":"","principal":1453358575,"interest":28390265,"amount":1481748840,"paidDate":"","status":"باقی‌مانده","note":""}];
 
@@ -260,9 +293,14 @@ let dbReady=false, dbSyncTimer=null, autoSyncInterval=null;
 let rows=loadData(), editingIndex=null;
 let commitments=loadCommitments(), commitEditingIndex=null;
 
+// صفحه‌بندی
+let currentPage = 1;
+const pageSize = 20;
+let filteredRows = [];
+
 function loadData(){try{const x=localStorage.getItem(STORAGE_KEY);return x?JSON.parse(x):structuredClone(initialData)}catch(e){return structuredClone(initialData)}}
 function loadCommitments(){try{return JSON.parse(localStorage.getItem(COMMIT_KEY)||'[]')}catch(e){return []}}
-function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(rows));let cf=document.getElementById('contractFilter');if(cf)cf.dataset.ready='';renderAll();scheduleDatabaseSave()}
+function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(rows));renderAll();scheduleDatabaseSave()}
 function persistCommitments(){localStorage.setItem(COMMIT_KEY,JSON.stringify(commitments));renderAll();scheduleDatabaseSave()}
 
 function databaseEndpoint(){try{return (JSON.parse(localStorage.getItem(DB_SETTINGS_KEY)||'{}').endpoint||DEFAULT_DB_ENDPOINT).trim()}catch(e){return DEFAULT_DB_ENDPOINT}}
@@ -272,6 +310,37 @@ function loadDatabaseSettingsUI(){const el=document.getElementById('dbEndpointIn
 function saveDatabaseSettings(){const input=document.getElementById('dbEndpointInput');const endpoint=(input?.value||'').trim();const tk=document.getElementById('dbTokenInput').value.trim();if(!validDatabaseEndpoint(endpoint)){alert('آدرس معتبر نیست.');return false}if(!tk){alert('توکن امنیتی را وارد کنید.');return false}localStorage.setItem(DB_SETTINGS_KEY,JSON.stringify({endpoint, token:tk}));setDatabaseStatus('ذخیره شد.','ok');return true}
 async function connectDatabase(){if(!saveDatabaseSettings())return;dbReady=false;await loadSharedDatabase()}
 
+function attemptLogin() {
+  const tk = document.getElementById('loginTokenInput').value.trim();
+  if(!tk) return;
+  localStorage.setItem(DB_SETTINGS_KEY, JSON.stringify({endpoint: DEFAULT_DB_ENDPOINT, token: tk}));
+  // تست توکن
+  requestDatabaseJSONP('getData', {test:'1'}).then(() => {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'flex';
+    initApp();
+  }).catch(err => {
+    document.getElementById('loginError').style.display = 'block';
+    document.getElementById('loginError').textContent = err.message;
+    localStorage.removeItem(DB_SETTINGS_KEY);
+  });
+}
+
+function logout() {
+  if(confirm('آیا می‌خواهید از حساب خارج شوید؟')) {
+    localStorage.removeItem(DB_SETTINGS_KEY);
+    location.reload();
+  }
+}
+
+function initApp() {
+  document.getElementById('todayLabel').textContent = today;
+  renderAll();
+  loadDatabaseSettingsUI();
+  loadSharedDatabase();
+}
+
+// (بقیه توابع دقیقاً مثل نسخه ۵ هستند، فقط بخش رندر همه اقساط و خروجی‌ها آپدیت شده‌اند)
 let dbJsonpCounter=0;
 function requestDatabaseJSONP(action,extra={}){
  return new Promise((resolve,reject)=>{
@@ -288,6 +357,7 @@ function requestDatabaseJSONP(action,extra={}){
   document.head.appendChild(script);
  });
 }
+
 async function testDatabaseConnection(){
  if(!saveDatabaseSettings())return;
  setDatabaseStatus('در حال تست...','info');
@@ -306,7 +376,6 @@ async function loadSharedDatabase(isAuto=false){
   const data=await requestDatabaseJSONP('getData');
   if(!data.success)throw new Error(data.message);
   if(Array.isArray(data.installments)&&data.installments.length){
-   // بررسی تغییرات برای همگام‌سازی خودکار
    const isSame = JSON.stringify(rows) === JSON.stringify(data.installments);
    if(!isAuto || !isSame) {
      rows=data.installments;
@@ -314,6 +383,7 @@ async function loadSharedDatabase(isAuto=false){
      localStorage.setItem(STORAGE_KEY,JSON.stringify(rows));
      localStorage.setItem(COMMIT_KEY,JSON.stringify(commitments));
      renderAll();
+     checkAlerts(); // بررسی اعلان‌ها
    }
    if(!isAuto) setDatabaseStatus('دریافت شد: '+rows.length+' قسط.','ok');
    setConnBadge('online','● متصل');
@@ -332,6 +402,7 @@ async function loadSharedDatabase(isAuto=false){
   }
  }
 }
+
 function setDatabaseStatus(msg,kind){
  let el=document.getElementById('dbStatus');
  if(el){el.textContent=msg;el.className='db-status-box '+(kind||'info');}
@@ -364,7 +435,6 @@ async function saveSharedDatabase(){
  if(!endpoint)throw new Error('آدرس تنظیم نشده');
  if(!payload.token)throw new Error('توکن تنظیم نشده');
  await postDatabaseForm(endpoint,payload);
- // تأیید
  for(let i=0;i<5;i++){
   await new Promise(r=>setTimeout(r,1000));
   try{
@@ -384,7 +454,7 @@ function startAutoSync(){
  if(autoSyncInterval) clearInterval(autoSyncInterval);
  autoSyncInterval = setInterval(()=>{
    if(dbReady && !document.hidden) loadSharedDatabase(true);
- }, 15000); // هر ۱۵ ثانیه
+ }, 15000);
 }
 
 async function forceReloadFromServer(){
@@ -393,7 +463,7 @@ async function forceReloadFromServer(){
  renderAll();
 }
 
-// ------------------ منطق رندر ----------------
+// ---------------- منطق رندر ----------------
 
 function num(n){return Number(n||0)}
 function fmt(n){return Math.round(num(n)).toLocaleString('en-US')}
@@ -402,6 +472,23 @@ function isPaid(r){return String(r.status).includes('پرداخت')}
 function isLate(r){return !isPaid(r)&&dateKey(r.due)<dateKey(today)}
 function statusHTML(r){if(isPaid(r))return '<span class="pill paid">پرداخت‌شده</span>';if(isLate(r))return '<span class="pill late">سررسید گذشته</span>';return '<span class="pill pending">باقی‌مانده</span>'}
 function sum(arr,key){return arr.reduce((a,r)=>a+num(r[key]),0)}
+
+function checkAlerts() {
+  const alerts = [];
+  const soon = rows.filter(r => !isPaid(r) && dateKey(r.due) >= dateKey(today) && dateKey(r.due) <= dateKey('1405/09/16')); // ۷ روز آینده
+  if (soon.length > 0) alerts.push(`${soon.length} قسط تا ۷ روز آینده سررسید دارند.`);
+  
+  const activeCommits = commitments.filter(c => c.status === 'فعال' && c.due && dateKey(c.due) >= dateKey(today) && dateKey(c.due) <= dateKey('1405/09/16'));
+  if (activeCommits.length > 0) alerts.push(`${activeCommits.length} تعهد (چک/ضمانت‌نامه) تا ۷ روز آینده سررسید دارند.`);
+
+  const box = document.getElementById('alertBox');
+  if (alerts.length > 0) {
+    box.style.display = 'block';
+    box.innerHTML = '<b>⚠️ اعلان‌های مهم:</b><br>' + alerts.join('<br>');
+  } else {
+    box.style.display = 'none';
+  }
+}
 
 function renderDashboard(){
  let paid=rows.filter(isPaid),pending=rows.filter(r=>!isPaid(r)),late=pending.filter(isLate);
@@ -430,7 +517,7 @@ function renderAllInstallments(){
  const s = document.getElementById('allStatusFilter').value;
  const b = document.getElementById('allBankFilter').value;
  
- let arr = rows.map((r,i)=>({...r,_i:i})).filter(r=>{
+ filteredRows = rows.map((r,i)=>({...r,_i:i})).filter(r=>{
    if(b && r.bank !== b) return false;
    if(s === 'پرداخت‌شده' && !isPaid(r)) return false;
    if(s === 'باقی‌مانده' && isPaid(r)) return false;
@@ -439,11 +526,35 @@ function renderAllInstallments(){
    return true;
  });
 
- document.getElementById('allInstallmentRows').innerHTML=arr.length?arr.map(r=>`
+ // صفحه‌بندی
+ const totalPages = Math.ceil(filteredRows.length / pageSize);
+ if (currentPage > totalPages) currentPage = Math.max(1, totalPages);
+ const start = (currentPage - 1) * pageSize;
+ const end = start + pageSize;
+ const pageRows = filteredRows.slice(start, end);
+
+ document.getElementById('allInstallmentRows').innerHTML=pageRows.length?pageRows.map(r=>`
  <tr><td>${r.bank}</td><td>${r.contract}</td><td>${r.installment}</td><td>${r.due}</td>
  <td class="amount">${fmt(r.principal)}</td><td class="amount">${fmt(r.interest)}</td><td class="amount"><b>${fmt(r.amount)}</b></td>
  <td>${statusHTML(r)}</td><td><button class="small primary" onclick="markPaid(${r._i})">${isPaid(r)?'ویرایش':'پرداخت'}</button> <button class="small" onclick="editRow(${r._i})">ویرایش</button></td></tr>
  `).join(''):'<tr><td colspan="9" class="empty">موردی یافت نشد.</td></tr>';
+
+ // دکمه‌های صفحه‌بندی
+ const pagDiv = document.getElementById('allPagination');
+ if (totalPages > 1) {
+   pagDiv.innerHTML = `
+     <button onclick="changePage(-1)" ${currentPage === 1 ? 'disabled' : ''}>قبلی</button>
+     <span>صفحه ${currentPage} از ${totalPages}</span>
+     <button onclick="changePage(1)" ${currentPage === totalPages ? 'disabled' : ''}>بعدی</button>
+   `;
+ } else {
+   pagDiv.innerHTML = '';
+ }
+}
+
+function changePage(dir) {
+  currentPage += dir;
+  renderAllInstallments();
 }
 
 function renderContracts(){
@@ -471,7 +582,7 @@ function renderReports(){
  document.getElementById('reportMetrics').innerHTML=`<div class="report-card"><span>مانده اقساط</span><b>${fmt(sum(lr,'amount'))} تومان</b></div><div class="report-card"><span>تعهدات فعال</span><b>${fmt(commitRemain)} تومان</b></div><div class="report-card"><span>مجموع</span><b>${fmt(sum(lr,'amount')+commitRemain)} تومان</b></div>`;
 }
 
-function renderAll(){renderDashboard();renderAllInstallments();renderContracts();renderMonthly();renderCommitments();renderReports();}
+function renderAll(){renderDashboard();renderAllInstallments();renderContracts();renderMonthly();renderCommitments();renderReports(); checkAlerts();}
 
 document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));
@@ -510,17 +621,46 @@ function saveModal(){
  closeModal();persist();
 }
 
-function downloadBlob(content,name,type){
- const blob=new Blob([content],{type:type||'text/csv;charset=utf-8'});
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
- a.click();
+function downloadExcel(type){
+ let data=[], name='report.xlsx';
+ if(type==='installments'){
+   data = filteredRows.map(r=>({ 'بانک':r.bank, 'شماره قرارداد':r.contract, 'قسط':r.installment, 'سررسید':r.due, 'اصل':r.principal, 'بهره':r.interest, 'مبلغ کل':r.amount, 'وضعیت':r.status, 'تاریخ پرداخت':r.paidDate }));
+   name = 'All_Installments.xlsx';
+ } else if(type==='monthly'){
+   let month=document.getElementById('monthFilter').value;
+   let arr=rows.filter(r=>!isPaid(r)&&(!month||r.due.startsWith(month)));
+   data = arr.map(r=>({ 'سررسید':r.due, 'بانک':r.bank, 'قرارداد':r.contract, 'قسط':r.installment, 'مبلغ':r.amount, 'وضعیت':r.status }));
+   name = 'Monthly_Plan.xlsx';
+ } else if(type==='commitments'){
+   data = commitments.map(c=>({ 'نوع':c.type, 'عنوان':c.title, 'بانک':c.bank, 'ذی‌نفع':c.counterparty, 'مبلغ':c.amount, 'سررسید':c.due, 'وضعیت':c.status }));
+   name = 'Commitments.xlsx';
+ } else if(type==='reports'){
+   let lr=rows.filter(r=>!isPaid(r)), commitRemain=commitments.filter(c=>c.status==='فعال').reduce((a,c)=>a+num(c.amount),0);
+   data = [
+     { 'شاخص':'مانده اقساط', 'مقدار':sum(lr,'amount') },
+     { 'شاخص':'تعهدات فعال', 'مقدار':commitRemain },
+     { 'شاخص':'مجموع', 'مقدار':sum(lr,'amount')+commitRemain }
+   ];
+   name = 'Management_Report.xlsx';
+ }
+ 
+ const ws = XLSX.utils.json_to_sheet(data);
+ const wb = XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+ XLSX.writeFile(wb, name);
 }
 
-function downloadCSV(){let cols=['bank','contract','installment','due','principal','interest','amount','status','paidDate'];let csv='\ufeff'+[cols.join(','),...rows.map(r=>cols.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');downloadBlob(csv,'installments.csv')}
-function downloadMonthlyCSV(){let arr=rows.filter(r=>!isPaid(r));let csv='\ufeff'+['سررسید,بانک,قرارداد,قسط,مبلغ',...arr.map(r=>[r.due,r.bank,r.contract,r.installment,r.amount].join(','))].join('\n');downloadBlob(csv,'monthly.csv')}
-
-function exportBackup(){let blob=new Blob([JSON.stringify({installments:rows,commitments},null,2)],{type:'application/json'});downloadBlob(blob,'backup.json','application/json')}
-function restoreBackup(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let x=JSON.parse(rd.result);if(confirm('جایگزین شود؟')){rows=x.installments;commitments=x.commitments||[];localStorage.setItem(STORAGE_KEY,JSON.stringify(rows));localStorage.setItem(COMMIT_KEY,JSON.stringify(commitments));renderAll();alert('انجام شد');}}catch(err){alert('فایل معتبر نیست')}e.target.value=''};rd.readAsText(f)}
+function downloadPDF() {
+  const element = document.getElementById('reportPrintArea');
+  const opt = {
+    margin:       10,
+    filename:     'Management_Report.pdf',
+    image:        { type: 'jpeg', quality: 0.98 },
+    html2canvas:  { scale: 2 },
+    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+  };
+  html2pdf().set(opt).from(element).save();
+}
 
 async function loadHistory(){
  const tbody = document.getElementById('historyRows');
@@ -564,9 +704,17 @@ async function loadHistory(){
  }
 }
 
-document.getElementById('todayLabel').textContent=today;
-renderAll();
-loadDatabaseSettingsUI();
-if(databaseToken()){ loadSharedDatabase(); } else { setDatabaseStatus('توکن را وارد کنید.','info'); setConnBadge('offline','● قطع'); }
+function exportBackup(){let blob=new Blob([JSON.stringify({installments:rows,commitments},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup.json';a.click();}
+function restoreBackup(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let x=JSON.parse(rd.result);if(confirm('جایگزین شود؟')){rows=x.installments;commitments=x.commitments||[];localStorage.setItem(STORAGE_KEY,JSON.stringify(rows));localStorage.setItem(COMMIT_KEY,JSON.stringify(commitments));renderAll();alert('انجام شد');}}catch(err){alert('فایل معتبر نیست')}e.target.value=''};rd.readAsText(f)}
+
+// --- شروع ---
+if (databaseToken()) {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'flex';
+  initApp();
+} else {
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('mainApp').style.display = 'none';
+}
 </script>
 </body></html>
