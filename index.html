@@ -275,11 +275,24 @@ const COMMIT_KEY='tg_commitments_v1';
 const DB_SETTINGS_KEY='tg_debt_database_settings_v1';
 const DEFAULT_DB_ENDPOINT='https://script.google.com/macros/s/AKfycbxedlLtA8xXreWCfqWJY1hG8nbx5YeQjY5ZzdfbMn0U1foYM8BYA8v6Dq3JiBXdeN8iag/exec';
 
+// تاریخ شمسی ثابت و مستقل از منطقه زمانی سیستم/مرورگر
+function jalaliParts(date){
+  const parts=new Intl.DateTimeFormat('en-US-u-ca-persian',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);
+  return {
+    y:parts.find(p=>p.type==='year').value,
+    m:parts.find(p=>p.type==='month').value.padStart(2,'0'),
+    d:parts.find(p=>p.type==='day').value.padStart(2,'0')
+  };
+}
 function calcToday(){
-  try{
-    const parts=new Intl.DateTimeFormat('en-US-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
-    return parts.find(p=>p.type==='year').value+'/'+parts.find(p=>p.type==='month').value+'/'+parts.find(p=>p.type==='day').value;
-  }catch(e){return '1405/09/09';}
+  try{const p=jalaliParts(new Date());return `${p.y}/${p.m}/${p.d}`;}
+  catch(e){return '1405/09/17';}
+}
+function jalaliAfterDays(days){
+  const d=new Date();
+  d.setDate(d.getDate()+days);
+  try{const p=jalaliParts(d);return `${p.y}/${p.m}/${p.d}`;}
+  catch(e){return calcToday();}
 }
 const today=calcToday();
 
@@ -369,8 +382,8 @@ async function loadSharedDatabase(isAuto=false){
   if(Array.isArray(data.installments)&&data.installments.length){
    const isSame = JSON.stringify(rows) === JSON.stringify(data.installments);
    if(!isAuto || !isSame) {
-     rows=data.installments;
-     commitments=Array.isArray(data.commitments)?data.commitments:[];
+     rows=data.installments.map(r=>({...r,due:normalizeDate(r.due),paidDate:normalizeDate(r.paidDate)}));
+     commitments=Array.isArray(data.commitments)?data.commitments.map(c=>({...c,due:normalizeDate(c.due)})):[];
      localStorage.setItem(STORAGE_KEY,JSON.stringify(rows));
      localStorage.setItem(COMMIT_KEY,JSON.stringify(commitments));
      renderAll();
@@ -459,15 +472,26 @@ async function forceReloadFromServer(){
 function num(n){return Number(n||0)}
 function fmt(n){return Math.round(num(n)).toLocaleString('en-US')}
 
-// اصلاح قطعی با تگ bdi
-function fmtDate(dateStr) {
-  if (!dateStr) return '—';
-  let str = String(dateStr).trim();
-  if (str.includes('T')) str = str.split('T')[0];
-  return `<bdi>${str}</bdi>`;
+// نرمال‌سازی تاریخ: ارقام فارسی/عربی، خط تیره و قالب ISO را هم می‌پذیرد
+function normalizeDate(dateStr){
+  if(!dateStr)return '';
+  let str=String(dateStr).trim();
+  str=str.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+       .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+       .replace(/[.\\-]/g,'/');
+  if(str.includes('T'))str=str.split('T')[0];
+  const m=str.match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/);
+  return m?`${m[1]}/${m[2].padStart(2,'0')}/${m[3].padStart(2,'0')}`:str;
 }
-
-function dateKey(s){let m=String(s||'').match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/);return m?m[1]+m[2].padStart(2,'0')+m[3].padStart(2,'0'):'99999999'}
+function fmtDate(dateStr){
+  const str=normalizeDate(dateStr);
+  if(!str)return '—';
+  return `<bdi dir="ltr" style="unicode-bidi:isolate;direction:ltr">${str}</bdi>`;
+}
+function dateKey(s){
+  const m=normalizeDate(s).match(/(\d{4})\/(\d{2})\/(\d{2})/);
+  return m?m[1]+m[2]+m[3]:'99999999';
+}
 function isPaid(r){return String(r.status).includes('پرداخت')}
 function isLate(r){return !isPaid(r)&&dateKey(r.due)<dateKey(today)}
 function statusHTML(r){if(isPaid(r))return '<span class="pill paid">پرداخت‌شده</span>';if(isLate(r))return '<span class="pill late">سررسید گذشته</span>';return '<span class="pill pending">باقی‌مانده</span>'}
@@ -475,9 +499,9 @@ function sum(arr,key){return arr.reduce((a,r)=>a+num(r[key]),0)}
 
 function checkAlerts() {
   const alerts = [];
-  const soon = rows.filter(r => !isPaid(r) && dateKey(r.due) >= dateKey(today) && dateKey(r.due) <= dateKey('1405/09/16'));
+  const soon = rows.filter(r => !isPaid(r) && dateKey(r.due) >= dateKey(today) && dateKey(r.due) <= dateKey(jalaliAfterDays(7)));
   if (soon.length > 0) alerts.push(`${soon.length} قسط تا ۷ روز آینده سررسید دارند.`);
-  const activeCommits = commitments.filter(c => c.status === 'فعال' && c.due && dateKey(c.due) >= dateKey(today) && dateKey(c.due) <= dateKey('1405/09/16'));
+  const activeCommits = commitments.filter(c => c.status === 'فعال' && c.due && dateKey(c.due) >= dateKey(today) && dateKey(c.due) <= dateKey(jalaliAfterDays(7)));
   if (activeCommits.length > 0) alerts.push(`${activeCommits.length} تعهد (چک/ضمانت‌نامه) تا ۷ روز آینده سررسید دارند.`);
 
   const box = document.getElementById('alertBox');
@@ -732,7 +756,7 @@ async function loadHistory(){
 }
 
 function exportBackup(){let blob=new Blob([JSON.stringify({installments:rows,commitments},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup.json';a.click();}
-function restoreBackup(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let x=JSON.parse(rd.result);if(confirm('جایگزین شود؟')){rows=x.installments;commitments=x.commitments||[];localStorage.setItem(STORAGE_KEY,JSON.stringify(rows));localStorage.setItem(COMMIT_KEY,JSON.stringify(commitments));renderAll();alert('انجام شد');}}catch(err){alert('فایل معتبر نیست')}e.target.value=''};rd.readAsText(f)}
+function restoreBackup(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let x=JSON.parse(rd.result);if(confirm('جایگزین شود؟')){rows=(x.installments||[]).map(r=>({...r,due:normalizeDate(r.due),paidDate:normalizeDate(r.paidDate)}));commitments=(x.commitments||[]).map(c=>({...c,due:normalizeDate(c.due)}));localStorage.setItem(STORAGE_KEY,JSON.stringify(rows));localStorage.setItem(COMMIT_KEY,JSON.stringify(commitments));renderAll();alert('انجام شد');}}catch(err){alert('فایل معتبر نیست')}e.target.value=''};rd.readAsText(f)}
 
 // --- شروع ---
 if (databaseToken()) {
