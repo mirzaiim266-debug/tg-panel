@@ -177,7 +177,7 @@ footer{padding:18px;text-align:center;color:#747b88;font-size:11px;font-weight:6
 </header>
 <div class="wrap">
  <div class="alert-box" id="alertBox"></div>
- <div class="notice"><b>توجه:</b> نسخه ۶.۴ (اصلاح نهایی و قطعی نمایش تاریخ‌ها با تزریق کاراکتر LTR).</div>
+ <div class="notice"><b>توجه:</b> نسخه ۶.۵ (اصلاح نهایی تاریخ‌ها با کاراکترهای نامرئی LTR و رفع مشکل ستون ماهانه).</div>
 
  <section id="dashboard">
   <div class="cards" id="metrics"></div>
@@ -261,7 +261,7 @@ footer{padding:18px;text-align:center;color:#747b88;font-size:11px;font-weight:6
   <div class="card"><h3 class="section-title">تنظیمات ایمیل</h3><div id="mailStatus" class="smallnote">تنظیم نشده.</div></div>
  </section>
 
- <footer>پنل تسهیلات · نسخه ۶.۴ · ساخته شده توسط تیم گرافیک</footer>
+ <footer>پنل تسهیلات · نسخه ۶.۵ · ساخته شده توسط تیم گرافیک</footer>
 </div>
 </main>
 </div>
@@ -458,12 +458,16 @@ async function forceReloadFromServer(){
 
 function num(n){return Number(n||0)}
 function fmt(n){return Math.round(num(n)).toLocaleString('en-US')}
-// تابع اصلاح تاریخ برای جلوگیری از به هم ریختگی در RTL
+
+// تابع اصلاح نهایی تاریخ با تزریق کاراکتر LTR به صورت رشته‌ای (بدون Regex)
 function fmtDate(dateStr) {
   if (!dateStr) return '—';
-  // کاراکتر نامرئی LTR Mark برای مجبور کردن مرورگر به نمایش چپ‌به‌راست
-  return '\u200E' + String(dateStr).replace(/\//g, '\u200E/\u200E') + '\u200E';
+  let str = String(dateStr).trim();
+  if (str.includes('T')) str = str.split('T')[0]; // حذف ساعت در صورت وجود
+  // جایگزینی اسلش با اسلش همراه با کاراکتر نامرئی
+  return '\u200E' + str.split('/').join('\u200E/\u200E') + '\u200E';
 }
+
 function dateKey(s){let m=String(s||'').match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/);return m?m[1]+m[2].padStart(2,'0')+m[3].padStart(2,'0'):'99999999'}
 function isPaid(r){return String(r.status).includes('پرداخت')}
 function isLate(r){return !isPaid(r)&&dateKey(r.due)<dateKey(today)}
