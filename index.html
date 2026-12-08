@@ -83,8 +83,6 @@ tbody tr:hover{background:#202630}
 .pill.pending{background:#40351b;color:#e7c46a}
 .pill.late{background:#48252c;color:#f18a95}
 .amount{font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
-/* این کلاس برای اصلاح نمایش تاریخ در تمام جدول‌هاست */
-.date-col{direction:ltr !important;text-align:right;font-variant-numeric:tabular-nums;unicode-bidi:isolate;display:inline-block;letter-spacing:0.5px}
 .empty{padding:25px;text-align:center;color:#9ba1ad}
 .modalback{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:15px;z-index:100}
 .modal{background:#1b1e26;color:#f4f5f7;border:1px solid #d5aa45;border-radius:16px;padding:20px;width:min(560px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 70px #0005}
@@ -179,7 +177,7 @@ footer{padding:18px;text-align:center;color:#747b88;font-size:11px;font-weight:6
 </header>
 <div class="wrap">
  <div class="alert-box" id="alertBox"></div>
- <div class="notice"><b>توجه:</b> نسخه ۶.۳ (اصلاح قطعی نمایش تاریخ‌ها در تمام جداول).</div>
+ <div class="notice"><b>توجه:</b> نسخه ۶.۴ (اصلاح نهایی و قطعی نمایش تاریخ‌ها با تزریق کاراکتر LTR).</div>
 
  <section id="dashboard">
   <div class="cards" id="metrics"></div>
@@ -263,7 +261,7 @@ footer{padding:18px;text-align:center;color:#747b88;font-size:11px;font-weight:6
   <div class="card"><h3 class="section-title">تنظیمات ایمیل</h3><div id="mailStatus" class="smallnote">تنظیم نشده.</div></div>
  </section>
 
- <footer>پنل تسهیلات · نسخه ۶.۳ · ساخته شده توسط تیم گرافیک</footer>
+ <footer>پنل تسهیلات · نسخه ۶.۴ · ساخته شده توسط تیم گرافیک</footer>
 </div>
 </main>
 </div>
@@ -460,6 +458,12 @@ async function forceReloadFromServer(){
 
 function num(n){return Number(n||0)}
 function fmt(n){return Math.round(num(n)).toLocaleString('en-US')}
+// تابع اصلاح تاریخ برای جلوگیری از به هم ریختگی در RTL
+function fmtDate(dateStr) {
+  if (!dateStr) return '—';
+  // کاراکتر نامرئی LTR Mark برای مجبور کردن مرورگر به نمایش چپ‌به‌راست
+  return '\u200E' + String(dateStr).replace(/\//g, '\u200E/\u200E') + '\u200E';
+}
 function dateKey(s){let m=String(s||'').match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/);return m?m[1]+m[2].padStart(2,'0')+m[3].padStart(2,'0'):'99999999'}
 function isPaid(r){return String(r.status).includes('پرداخت')}
 function isLate(r){return !isPaid(r)&&dateKey(r.due)<dateKey(today)}
@@ -493,7 +497,7 @@ function renderDashboard(){
  document.getElementById('statusSummary').innerHTML=`<div class="bankrow"><span>پرداخت‌شده</span><b>${paid.length} · ${fmt(paidSum)}</b></div><div class="bar"><span style="width:${total?paidSum/total*100:0}%;background:var(--green)"></span></div><div class="bankrow"><span>باقی‌مانده</span><b>${pending.length} · ${fmt(remain)}</b></div><div class="bar"><span style="width:${total?remain/total*100:0}%;background:var(--accent)"></span></div>`;
  
  let next=pending.slice().sort((a,b)=>dateKey(a.due).localeCompare(dateKey(b.due))).slice(0,6);
- document.getElementById('upcoming').innerHTML=tableHTML(next,['بانک','قرارداد','قسط','سررسید','مبلغ','وضعیت'],r=>`<td>${r.bank}</td><td>${r.contract}</td><td>${r.installment}</td><td><span class="date-col">${r.due}</span></td><td class="amount">${fmt(r.amount)}</td><td>${statusHTML(r)}</td>`);
+ document.getElementById('upcoming').innerHTML=tableHTML(next,['بانک','قرارداد','قسط','سررسید','مبلغ','وضعیت'],r=>`<td>${r.bank}</td><td>${r.contract}</td><td>${r.installment}</td><td>${fmtDate(r.due)}</td><td class="amount">${fmt(r.amount)}</td><td>${statusHTML(r)}</td>`);
  
  const months={};
  pending.forEach(r=>{const m=(r.due||'').slice(0,7);if(m)months[m]=(months[m]||0)+num(r.amount)});
@@ -525,9 +529,9 @@ function renderAllInstallments(){
  const pageRows = filteredRows.slice(start, end);
 
  document.getElementById('allInstallmentRows').innerHTML=pageRows.length?pageRows.map(r=>`
- <tr><td>${r.bank}</td><td>${r.contract}</td><td>${r.installment}</td><td><span class="date-col">${r.due}</span></td>
+ <tr><td>${r.bank}</td><td>${r.contract}</td><td>${r.installment}</td><td>${fmtDate(r.due)}</td>
  <td class="amount">${fmt(r.principal)}</td><td class="amount">${fmt(r.interest)}</td><td class="amount"><b>${fmt(r.amount)}</b></td>
- <td>${statusHTML(r)}</td><td><button class="small primary" onclick="markPaid(${r._i})">${isPaid(r)?'ویرایش':'پرداخت'}</button> <button class="small" onclick="editRow(${r._i})">ویرایش</button></td></tr>
+ <td>${statusHTML(r)}</td><td><button class="small primary" onclick="markPaid(${r._i})">${isPaid(r)?'ویرایش':'پرداخت'}</button> <button class="small" onclick="editRow(${r._i})">ویرایش</button> <button class="small danger" onclick="deleteInstallment(${r._i})">حذف</button></td></tr>
  `).join(''):'<tr><td colspan="9" class="empty">موردی یافت نشد.</td></tr>';
 
  const pagDiv = document.getElementById('allPagination');
@@ -555,6 +559,13 @@ function renderContracts(){
  }).join('');
 }
 
+function deleteInstallment(i) {
+  if (confirm('آیا از حذف این قسط مطمئن هستید؟')) {
+    rows.splice(i, 1);
+    persist();
+  }
+}
+
 function deleteContract(bank, contract) {
   const count = rows.filter(r => r.bank === bank && r.contract === contract).length;
   if (count === 0) return;
@@ -571,14 +582,14 @@ function renderMonthly(){
  if(sel&&!sel.dataset.ready){let months=[...new Set(rows.filter(r=>!isPaid(r)).map(r=>r.due.slice(0,7)))].sort();sel.innerHTML='<option value="">همه ماه‌ها</option>'+months.map(m=>`<option value="${m}">${m}</option>`).join('');sel.dataset.ready='1'}
  let month=sel?.value||'',arr=rows.filter(r=>!isPaid(r)&&(!month||r.due.startsWith(month))).sort((a,b)=>dateKey(a.due).localeCompare(dateKey(b.due)));
  document.getElementById('monthlyMetrics').innerHTML=`<div class="card"><div class="metric-label">اقساط</div><div class="metric">${arr.length}</div></div><div class="card"><div class="metric-label">جمع</div><div class="metric">${fmt(sum(arr,'amount'))}</div></div>`;
- document.getElementById('monthlyRows').innerHTML=arr.map(r=>`<tr><td><span class="date-col">${r.due}</span></td><td>${r.bank}</td><td>${r.contract}</td><td>${r.installment}</td><td>${fmt(r.amount)}</td><td>${statusHTML(r)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">موردی نیست</td></tr>';
+ document.getElementById('monthlyRows').innerHTML=arr.map(r=>`<tr><td>${fmtDate(r.due)}</td><td>${r.bank}</td><td>${r.contract}</td><td>${r.installment}</td><td>${fmt(r.amount)}</td><td>${statusHTML(r)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">موردی نیست</td></tr>';
 }
 function renderCommitments(){
  const type=document.getElementById('commitTypeFilter').value,status=document.getElementById('commitStatusFilter').value,q=document.getElementById('commitSearch').value.toLowerCase();
  const arr=commitments.map((c,i)=>({...c,_i:i})).filter(c=>(!type||c.type===type)&&(!status||c.status===status)&&(!q||[c.title,c.counterparty].join(' ').toLowerCase().includes(q)));
  const active=commitments.filter(c=>c.status==='فعال');
  document.getElementById('commitMetrics').innerHTML=[['تعهدات فعال',active.length],['مبلغ فعال',fmt(active.reduce((a,c)=>a+num(c.amount),0))]].map(x=>`<div class="card"><div class="metric-label">${x[0]}</div><div class="metric">${x[1]}</div></div>`).join('');
- document.getElementById('commitRows').innerHTML=arr.length?arr.map(c=>`<tr><td>${c.type}</td><td>${c.title}</td><td>${c.bank}</td><td>${c.counterparty}</td><td>${fmt(c.amount)}</td><td><span class="date-col">${c.due||'—'}</span></td><td><span class="pill">${c.status}</span></td><td><button class="small" onclick="editCommit(${c._i})">ویرایش</button> <button class="small danger" onclick="deleteCommit(${c._i})">حذف</button></td></tr>`).join(''):'<tr><td colspan="8" class="empty">موردی نیست</td></tr>';
+ document.getElementById('commitRows').innerHTML=arr.length?arr.map(c=>`<tr><td>${c.type}</td><td>${c.title}</td><td>${c.bank}</td><td>${c.counterparty}</td><td>${fmt(c.amount)}</td><td>${fmtDate(c.due)}</td><td><span class="pill">${c.status}</span></td><td><button class="small" onclick="editCommit(${c._i})">ویرایش</button> <button class="small danger" onclick="deleteCommit(${c._i})">حذف</button></td></tr>`).join(''):'<tr><td colspan="8" class="empty">موردی نیست</td></tr>';
 }
 function renderReports(){
  let lr=rows.filter(r=>!isPaid(r)), commitRemain=commitments.filter(c=>c.status==='فعال').reduce((a,c)=>a+num(c.amount),0);
