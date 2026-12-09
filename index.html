@@ -189,7 +189,7 @@ footer{padding:18px;text-align:center;color:#747b88;font-size:11px;font-weight:6
 </header>
 <div class="wrap">
  <div class="alert-box" id="alertBox"></div>
- <div class="notice"><b>توجه:</b> نسخه ۷.۱ (رفع کامل مشکل تاریخ‌ها + سیستم افزونه + مبدل تاریخ داخلی).</div>
+ <div class="notice"><b>توجه:</b> نسخه ۷.۲ (رفع کامل خطای کد و مشکل تاریخ‌ها).</div>
 
  <section id="dashboard">
   <div class="cards" id="metrics"></div>
@@ -319,7 +319,7 @@ if (late.length) {
   <div class="card"><h3 class="section-title">تنظیمات ایمیل</h3><div id="mailStatus" class="smallnote">تنظیم نشده.</div></div>
  </section>
 
- <footer>پنل تسهیلات · نسخه ۷.۱ · ساخته شده توسط تیم گرافیک</footer>
+ <footer>پنل تسهیلات · نسخه ۷.۲ · ساخته شده توسط تیم گرافیک</footer>
 </div>
 </main>
 </div>
@@ -502,22 +502,6 @@ function attachJalaliPicker(input){
     
     const closeEv=(e)=>{
       if(!cal.contains(e.target) && e.target!==input){
-        cal.remove();
-        document.removeEventListener('mousedown',closeEv);
-      }
-    };
-    setTimeout(()=>document.addEventListener('mousedown',closeEv),0);
-  });
-}
-    
-    cal.id='activeJalaliCal';
-    document.body.appendChild(cal);
-    const rect=input.getBoundingClientRect();
-    cal.style.top=(rect.bottom+window.scrollY+6)+'px';
-    cal.style.left=(rect.left+window.scrollX)+'px';
-    
-    const closeEv=(e)=>{
-      if(!cal.contains(e.target)&&e.target!==input){
         cal.remove();
         document.removeEventListener('mousedown',closeEv);
       }
@@ -978,7 +962,7 @@ function newPluginId(){ return 'plg_'+Date.now().toString(36)+'_'+Math.random().
 
 function makeTGApp(){
  return {
-   version:'7.1',
+   version:'7.2',
    getInstallments:()=>JSON.parse(JSON.stringify(rows)),
    getCommitments:()=>JSON.parse(JSON.stringify(commitments)),
    getContracts:()=>{
