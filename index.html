@@ -119,7 +119,6 @@ footer{padding:18px;text-align:center;color:#747b88;font-size:11px;font-weight:6
 .pagination{display:flex;justify-content:center;gap:8px;margin-top:15px;align-items:center}
 .pagination button{padding:6px 12px;font-size:12px;background:#272a33;border:1px solid #373b46;color:#fff;border-radius:6px;cursor:pointer}
 .pagination button:disabled{opacity:0.5;cursor:not-allowed}
-/* --- استایل بخش افزونه‌ها --- */
 .plugin-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
 .plugin-item{background:#171a21;border:1px solid #30343e;border-radius:12px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .plugin-item.on{border-color:#2e7a4f;background:#12241c}
@@ -189,7 +188,7 @@ footer{padding:18px;text-align:center;color:#747b88;font-size:11px;font-weight:6
 </header>
 <div class="wrap">
  <div class="alert-box" id="alertBox"></div>
- <div class="notice"><b>توجه:</b> نسخه ۷.۲ (رفع کامل خطای کد و مشکل تاریخ‌ها).</div>
+ <div class="notice"><b>توجه:</b> نسخه ۷.۳ (سرور جدید).</div>
 
  <section id="dashboard">
   <div class="cards" id="metrics"></div>
@@ -319,7 +318,7 @@ if (late.length) {
   <div class="card"><h3 class="section-title">تنظیمات ایمیل</h3><div id="mailStatus" class="smallnote">تنظیم نشده.</div></div>
  </section>
 
- <footer>پنل تسهیلات · نسخه ۷.۲ · ساخته شده توسط تیم گرافیک</footer>
+ <footer>پنل تسهیلات · نسخه ۷.۳ · ساخته شده توسط تیم گرافیک</footer>
 </div>
 </main>
 </div>
@@ -351,7 +350,8 @@ const STORAGE_KEY='tg_loan_control_v1';
 const COMMIT_KEY='tg_commitments_v1';
 const DB_SETTINGS_KEY='tg_debt_database_settings_v1';
 const PLUGINS_KEY='tg_plugins_v2';
-const DEFAULT_DB_ENDPOINT='https://script.google.com/macros/s/AKfycbxedlLtA8xXreWCfqWJY1hG8nbx5YeQjY5ZzdfbMn0U1foYM8BYA8v6Dq3JiBXdeN8iag/exec';
+// ⬇️ آدرس سرور جدید شما در اینجا قرار گرفت
+const DEFAULT_DB_ENDPOINT='https://script.google.com/macros/s/AKfycbwSTuVKhcdidtHVZ8fOqs7-Dj68faf83TNAEVhNON_PAWIByiyDCsRl-_ZQ0-JTGALc/exec';
 
 /* ================== تاریخ شمسی ================== */
 function jalaliParts(date){
@@ -373,7 +373,7 @@ function jalaliAfterDays(days){
 }
 const today=calcToday();
 
-/* ================== تقویم شمسی داخلی (بدون کتابخانه) ================== */
+/* ================== تقویم شمسی داخلی ================== */
 function parseJalali(str){
   const m=String(str||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/);
   if(!m)return null;
@@ -397,22 +397,6 @@ function jalaliToGregorian(jy, jm, jd){
     gd -= sal_a[gm];
   }
   return new Date(gy, gm-1, gd);
-}
-
-function gregorianToJalali(gy, gm, gd){
-  let g_d_m = [0,31,59,90,120,151,181,212,243,273,304,334];
-  let jy = (gy <= 1600) ? 0 : 979;
-  gy -= (gy <= 1600) ? 621 : 1600;
-  let gy2 = (gm > 2) ? (gy + 1) : gy;
-  let days = (365 * gy) + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) - 80 + gd + g_d_m[gm - 1];
-  jy += 33 * Math.floor(days / 12053);
-  days %= 12053;
-  jy += 4 * Math.floor(days / 1461);
-  days %= 1461;
-  if(days > 365) { jy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
-  let jm = (days < 186) ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
-  let jd = 1 + ((days < 186) ? (days % 31) : ((days - 186) % 30));
-  return {y:jy, m:jm, d:jd};
 }
 
 function jalaliMonthDays(jy,jm){
@@ -489,7 +473,6 @@ function attachJalaliPicker(input){
     const existing=document.getElementById('activeJalaliCal');
     if(existing)existing.remove();
     
-    // همیشه تقویم را روی امروز باز می‌کنیم تا هیچوقت تاریخ خراب را نخواند
     const cal=buildCalendarHTML(today, (val)=>{ 
       input.value=val; 
     });
@@ -534,15 +517,24 @@ async function connectDatabase(){if(!saveDatabaseSettings())return;dbReady=false
 
 function attemptLogin() {
   const tk = document.getElementById('loginTokenInput').value.trim();
-  if(!tk) return;
+  if(!tk) {
+    document.getElementById('loginError').style.display = 'block';
+    document.getElementById('loginError').textContent = 'لطفاً توکن را وارد کنید.';
+    return;
+  }
+  document.getElementById('loginError').style.display = 'block';
+  document.getElementById('loginError').style.color = '#d9aa36';
+  document.getElementById('loginError').textContent = 'در حال اتصال...';
+
   localStorage.setItem(DB_SETTINGS_KEY, JSON.stringify({endpoint: DEFAULT_DB_ENDPOINT, token: tk}));
+  
   requestDatabaseJSONP('getData', {test:'1'}).then(() => {
     document.getElementById('loginScreen').style.display = 'none';
     document.getElementById('mainApp').style.display = 'flex';
     initApp();
   }).catch(err => {
-    document.getElementById('loginError').style.display = 'block';
-    document.getElementById('loginError').textContent = err.message;
+    document.getElementById('loginError').style.color = 'var(--red)';
+    document.getElementById('loginError').textContent = 'خطا: ' + err.message;
     localStorage.removeItem(DB_SETTINGS_KEY);
   });
 }
@@ -572,9 +564,9 @@ function requestDatabaseJSONP(action,extra={}){
   const params=new URLSearchParams({action,token:databaseToken(),callback:callbackName,ts:String(Date.now()),...extra});
   let finished=false;
   const cleanup=()=>{if(finished)return;finished=true;clearTimeout(timer);delete window[callbackName];script.remove();};
-  const timer=setTimeout(()=>{cleanup();reject(new Error('Timeout'))},15000);
+  const timer=setTimeout(()=>{cleanup();reject(new Error('Timeout - سرور پاسخ نداد'))},15000);
   window[callbackName]=(data)=>{cleanup();if(!data||data.success!==true)reject(new Error(data?.message||'API Error'));else resolve(data)};
-  script.onerror=()=>{cleanup();reject(new Error('Network Error'))};
+  script.onerror=()=>{cleanup();reject(new Error('Network Error - اتصال برقرار نشد'))};
   script.src=endpoint+'?'+params.toString();
   document.head.appendChild(script);
  });
@@ -701,7 +693,6 @@ function normalizeDate(dateStr){
 function fmtDate(dateStr){
   let str=normalizeDate(dateStr);
   if(!str)return '—';
-  // بررسی صحت تاریخ شمسی (سال باید 13xx یا 14xx باشد)
   if(!str.startsWith('13') && !str.startsWith('14')) {
       return '—'; 
   }
@@ -962,7 +953,7 @@ function newPluginId(){ return 'plg_'+Date.now().toString(36)+'_'+Math.random().
 
 function makeTGApp(){
  return {
-   version:'7.2',
+   version:'7.3',
    getInstallments:()=>JSON.parse(JSON.stringify(rows)),
    getCommitments:()=>JSON.parse(JSON.stringify(commitments)),
    getContracts:()=>{
