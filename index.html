@@ -489,15 +489,26 @@ function attachJalaliPicker(input){
     const existing=document.getElementById('activeJalaliCal');
     if(existing)existing.remove();
     
-    // بررسی اینکه آیا مقدار داخل input یک تاریخ معتبر شمسی است یا نه
-    let initialDate = input.value;
-    if(!parseJalali(initialDate)) {
-      initialDate = today;
-    }
-    
-    const cal=buildCalendarHTML(initialDate,(val)=>{ 
+    // همیشه تقویم را روی امروز باز می‌کنیم تا هیچوقت تاریخ خراب را نخواند
+    const cal=buildCalendarHTML(today, (val)=>{ 
       input.value=val; 
     });
+    
+    cal.id='activeJalaliCal';
+    document.body.appendChild(cal);
+    const rect=input.getBoundingClientRect();
+    cal.style.top=(rect.bottom+window.scrollY+6)+'px';
+    cal.style.left=(rect.left+window.scrollX)+'px';
+    
+    const closeEv=(e)=>{
+      if(!cal.contains(e.target) && e.target!==input){
+        cal.remove();
+        document.removeEventListener('mousedown',closeEv);
+      }
+    };
+    setTimeout(()=>document.addEventListener('mousedown',closeEv),0);
+  });
+}
     
     cal.id='activeJalaliCal';
     document.body.appendChild(cal);
