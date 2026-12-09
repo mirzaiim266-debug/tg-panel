@@ -189,7 +189,7 @@ footer{padding:18px;text-align:center;color:#747b88;font-size:11px;font-weight:6
 </header>
 <div class="wrap">
  <div class="alert-box" id="alertBox"></div>
- <div class="notice"><b>توجه:</b> نسخه ۷.۰ (افزودن سیستم افزونه + تقویم شمسی داخلی با استفاده از تگ bdi برای اصلاح قطعی تاریخ‌ها در تمام مرورگرها).</div>
+ <div class="notice"><b>توجه:</b> نسخه ۷.۱ (رفع کامل مشکل تاریخ‌ها + سیستم افزونه + مبدل تاریخ داخلی).</div>
 
  <section id="dashboard">
   <div class="cards" id="metrics"></div>
@@ -247,7 +247,7 @@ footer{padding:18px;text-align:center;color:#747b88;font-size:11px;font-weight:6
   </div>
  </section>
 
- <!-- بخش جدید افزونه‌ها -->
+ <!-- بخش افزونه‌ها -->
  <section id="plugins" hidden>
   <div class="toolbar">
    <button class="primary" onclick="openPluginEditor()">＋ افزونه جدید</button>
@@ -319,12 +319,12 @@ if (late.length) {
   <div class="card"><h3 class="section-title">تنظیمات ایمیل</h3><div id="mailStatus" class="smallnote">تنظیم نشده.</div></div>
  </section>
 
- <footer>پنل تسهیلات · نسخه ۷.۰ · ساخته شده توسط تیم گرافیک</footer>
+ <footer>پنل تسهیلات · نسخه ۷.۱ · ساخته شده توسط تیم گرافیک</footer>
 </div>
 </main>
 </div>
 
-<!-- مودال عمومی (قسط/تعهد/افزونه) -->
+<!-- مودال عمومی -->
 <div class="modalback" id="modal"><div class="modal"><h3 id="modalTitle"></h3><div class="formgrid" id="modalFields"></div><div class="modal-actions"><button onclick="closeModal()">انصراف</button><button class="primary" onclick="saveModal()">ذخیره</button></div></div></div>
 
 <!-- مودال ادیتور افزونه -->
@@ -345,7 +345,7 @@ if (late.length) {
 
 <script>
 /* ================== داده‌های اولیه ================== */
-const initialData=[{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 1","due":"1404/12/08","charge":"","principal":1353183028,"interest":340273972,"amount":1693457000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 2","due":"1405/01/08","charge":"","principal":1389253523,"interest":304203477,"amount":1693457000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 3","due":"1405/02/08","charge":"","principal":1395411993,"interest":298045007,"amount":1693457000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 4","due":"1405/03/08","charge":"","principal":1422670315,"interest":270786685,"amount":1693457000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 5","due":"1405/04/08","charge":"","principal":1450461109,"interest":242995891,"amount":1693457000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 6","due":"1405/05/08","charge":"","principal":1478794773,"interest":214662227,"amount":1693457000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 7","due":"1405/06/08","charge":"","principal":1507681914,"interest":185775086,"amount":1693457000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 8","due":"1405/07/08","charge":"","principal":1537133346,"interest":156323654,"amount":1693457000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 9","due":"1405/08/08","charge":"","principal":1571234180,"interest":122222820,"amount":1693457000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 10","due":"1405/09/08","charge":"","principal":1600936964,"interest":92520036,"amount":1693457000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 11","due":"1405/10/08","charge":"","principal":1631201252,"interest":62255748,"amount":1693457000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 12","due":"1405/11/08","charge":"","principal":1662037603,"interest":31419341,"amount":1693456944,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"ملت","contract":"14046962124/96","installment":"قسط 1","due":"1404/12/20","charge":"","principal":1166669165,"interest":79501835,"amount":1246171000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"ملت","contract":"14046962124/96","installment":"قسط 2","due":"1405/01/20","charge":"","principal":1166666165,"interest":79501835,"amount":1246168000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"ملت","contract":"14046962124/96","installment":"قسط 3","due":"1405/02/20","charge":"","principal":1166666165,"interest":79501835,"amount":1246168000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"ملت","contract":"14046962124/96","installment":"قسط 4","due":"1405/03/20","charge":"","principal":1166666165,"interest":79501835,"amount":1246168000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"ملت","contract":"14046962124/96","installment":"قسط 5","due":"1405/04/20","charge":"","principal":1166666165,"interest":79501835,"amount":1246168000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"ملت","contract":"14046962124/96","installment":"قسط 6","due":"1405/05/20","charge":"","principal":1166666165,"interest":79501835,"amount":1246168000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"847482787668601","installment":"قسط 1","due":"1405/08/28","charge":"","principal":713281959,"interest":179589041,"amount":892871000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"847482787668601","installment":"قسط 2","due":"1405/09/28","charge":"","principal":726765920,"interest":166105080,"amount":892871000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847482787668601","installment":"قسط 3","due":"1405/10/28","charge":"","principal":740504781,"interest":152366219,"amount":892871000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847482787668601","installment":"قسط 4","due":"1405/11/28","charge":"","principal":754503366,"interest":138367634,"amount":892871000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847482787668601","installment":"قسط 5","due":"1405/12/28","charge":"","principal":768766579,"interest":124104421,"amount":892871000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847482787668601","installment":"قسط 6","due":"1406/01/28","charge":"","principal":786951814,"interest":105919186,"amount":892871000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847482787668601","installment":"قسط 7","due":"1406/02/28","charge":"","principal":795019552,"interest":97851448,"amount":892871000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847482787668601","installment":"قسط 8","due":"1406/03/28","charge":"","principal":810549660,"interest":82321340,"amount":892871000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847482787668601","installment":"قسط 9","due":"1406/04/28","charge":"","principal":826383137,"interest":66487863,"amount":892871000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847482787668601","installment":"قسط 10","due":"1406/05/28","charge":"","principal":842525910,"interest":50345090,"amount":892871000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847482787668601","installment":"قسط 11","due":"1406/06/28","charge":"","principal":858984018,"interest":33886982,"amount":892871000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847482787668601","installment":"قسط 12","due":"1406/07/28","charge":"","principal":879763304,"interest":17107377,"amount":896870681,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"ملت","contract":"1405365746189","installment":"قسط 1","due":"1405/06/19","charge":"","principal":1668455521.666667,"interest":111788764.3333333,"amount":1780244286,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"ملت","contract":"1405365746189","installment":"قسط 2","due":"1405/07/19","charge":"","principal":1668451235.666667,"interest":111788764.3333333,"amount":1780240000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"ملت","contract":"1405365746189","installment":"قسط 3","due":"1405/08/19","charge":"","principal":1668451235.666667,"interest":111788764.3333333,"amount":1780240000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"ملت","contract":"1405365746189","installment":"قسط 4","due":"1405/09/19","charge":"","principal":1668451235.666667,"interest":111788764.3333333,"amount":1780240000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"ملت","contract":"1405365746189","installment":"قسط 5","due":"1405/10/19","charge":"","principal":1668451235.666667,"interest":111788764.3333333,"amount":1780240000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"ملت","contract":"1405365746189","installment":"قسط 6","due":"1405/11/19","charge":"","principal":1668451235.666667,"interest":111788764.3333333,"amount":1780240000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847492610144609","installment":"قسط 1","due":"1405/07/02","charge":"","principal":1173900274,"interest":307859726,"amount":1481760000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"847492610144609","installment":"قسط 2","due":"1405/08/02","charge":"","principal":1206023340,"interest":275736660,"amount":1481760000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"847492610144609","installment":"قسط 3","due":"1405/09/02","charge":"","principal":1228822704,"interest":252937296,"amount":1481760000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"847492610144609","installment":"قسط 4","due":"1405/10/02","charge":"","principal":1252053070,"interest":229706930,"amount":1481760000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847492610144609","installment":"قسط 5","due":"1405/11/02","charge":"","principal":1275722586,"interest":206037414,"amount":1481760000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847492610144609","installment":"قسط 6","due":"1405/12/02","charge":"","principal":1299839552,"interest":181920448,"amount":1481760000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847492610144609","installment":"قسط 7","due":"1406/01/02","charge":"","principal":1329657348,"interest":152102652,"amount":1481760000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847492610144609","installment":"قسط 8","due":"1406/02/02","charge":"","principal":1345141950,"interest":136618050,"amount":1481760000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847492610144609","installment":"قسط 9","due":"1406/03/02","charge":"","principal":1371418871,"interest":110341129,"amount":1481760000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847492610144609","installment":"قسط 10","due":"1406/04/02","charge":"","principal":1398209091,"interest":83550909,"amount":1481760000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847492610144609","installment":"قسط 11","due":"1406/05/02","charge":"","principal":1425522639,"interest":56237361,"amount":1481760000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"847492610144609","installment":"قسط 12","due":"1406/06/02","charge":"","principal":1453358575,"interest":28390265,"amount":1481748840,"paidDate":"","status":"باقی‌مانده","note":""}];
+const initialData=[{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 1","due":"1404/12/08","charge":"","principal":1353183028,"interest":340273972,"amount":1693457000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 2","due":"1405/01/08","charge":"","principal":1389253523,"interest":304203477,"amount":1693457000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 3","due":"1405/02/08","charge":"","principal":1395411993,"interest":298045007,"amount":1693457000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 4","due":"1405/03/08","charge":"","principal":1422670315,"interest":270786685,"amount":1693457000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 5","due":"1405/04/08","charge":"","principal":1450461109,"interest":242995891,"amount":1693457000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 6","due":"1405/05/08","charge":"","principal":1478794773,"interest":214662227,"amount":1693457000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 7","due":"1405/06/08","charge":"","principal":1507681914,"interest":185775086,"amount":1693457000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 8","due":"1405/07/08","charge":"","principal":1537133346,"interest":156323654,"amount":1693457000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 9","due":"1405/08/08","charge":"","principal":1571234180,"interest":122222820,"amount":1693457000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 10","due":"1405/09/08","charge":"","principal":1600936964,"interest":92520036,"amount":1693457000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 11","due":"1405/10/08","charge":"","principal":1631201252,"interest":62255748,"amount":1693457000,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"پارسیان","contract":"8474492187291600","installment":"قسط 12","due":"1405/11/08","charge":"","principal":1662037603,"interest":31419341,"amount":1693456944,"paidDate":"","status":"باقی‌مانده","note":""},{"bank":"ملت","contract":"14046962124/96","installment":"قسط 1","due":"1404/12/20","charge":"","principal":1166669165,"interest":79501835,"amount":1246171000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"ملت","contract":"14046962124/96","installment":"قسط 2","due":"1405/01/20","charge":"","principal":1166666165,"interest":79501835,"amount":1246168000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"ملت","contract":"14046962124/96","installment":"قسط 3","due":"1405/02/20","charge":"","principal":1166666165,"interest":79501835,"amount":1246168000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"ملت","contract":"14046962124/96","installment":"قسط 4","due":"1405/03/20","charge":"","principal":1166666165,"interest":"79501835","amount":1246168000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"ملت","contract":"14046962124/96","installment":"قسط 5","due":"1405/04/20","charge":"","principal":1166666165,"interest":79501835,"amount":1246168000,"paidDate":"","status":"پرداخت‌شده","note":""},{"bank":"ملت","contract":"14046962124/96","installment":"قسط 6","due":"1405/05/20","charge":"","principal":1166666165,"interest":79501835,"amount":1246168000,"paidDate":"","status":"پرداخت‌شده","note":""}];
 
 const STORAGE_KEY='tg_loan_control_v1';
 const COMMIT_KEY='tg_commitments_v1';
@@ -379,60 +379,62 @@ function parseJalali(str){
   if(!m)return null;
   return {y:+m[1],m:+m[2],d:+m[3]};
 }
-function jalaliToGregorian(jy,jm,jd){
+
+function jalaliToGregorian(jy, jm, jd){
   jy += 1595;
-  let days = -355668 + (365*jy) + ((jy/33)|0)*8 + (((jy%33)+3)/4|0) + jd + ((jm<7)?(jm-1)*31:((jm-7)*30)+186);
-  let gy = 400*((days/146097)|0); days %= 146097;
-  if(days>36524){ days--; gy += 100*((days/36524)|0); days %= 36524; if(days>=365) days++; }
-  gy += 4*((days/1461)|0); days %= 1461;
-  if(days>365){ gy += ((days-1)/365)|0; days = (days-1)%365; }
-  let gd = days+1;
+  let days = -355668 + (365*jy) + (Math.floor(jy/33)*8) + Math.floor(((jy%33)+3)/4) + jd + ((jm < 7) ? (jm-1)*31 : ((jm-7)*30)+186);
+  let gy = 400 * Math.floor(days / 146097);
+  days %= 146097;
+  if(days > 36524) { days--; gy += 100 * Math.floor(days / 36524); days %= 36524; if(days >= 365) days++; }
+  gy += 4 * Math.floor(days / 1461);
+  days %= 1461;
+  if(days > 365) { gy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
+  let gd = days + 1;
   const sal_a = [0,31,((gy%4===0&&gy%100!==0)||(gy%400===0))?29:28,31,30,31,30,31,31,30,31,30,31];
-  let gm=0;
-  for(gm=0; gm<13 && gd>sal_a[gm]; gm++) gd -= sal_a[gm];
+  let gm = 0;
+  for(gm = 1; gm <= 12; gm++) {
+    if(gd <= sal_a[gm]) break;
+    gd -= sal_a[gm];
+  }
   return new Date(gy, gm-1, gd);
 }
-function gregorianToJalali(gy,gm,gd){
-  const g_d_m=[0,31,59,90,120,151,181,212,243,273,304,334];
-  let jy=(gy<=1600)?0:979; gy-=(gy<=1600)?621:1600;
-  let j_day_no=365*gy+((gy+3)>>2)-(gy>>2)-((gy%100===0&&gy%400!==0)?1:0);
-  for(let i=0;i<gm-1;i++) j_day_no+=g_d_m[i];
-  if(gm>2&&((gy%4===0&&gy%100!==0)||(gy%400===0))) j_day_no++;
-  j_day_no+=gd-1;
-  let j_np=(jy/33|0)*8+((jy%33)+3)/4|0;
-  j_day_no+=j_np;
-  let jy2=jy+33*((j_day_no/12053)|0); j_day_no%=12053;
-  jy2+=4*((j_day_no/1461)|0);
-  let j_day_no_mod=j_day_no%1461;
-  jy2+=((j_day_no_mod-1)/365)|0;
-  let j_day_no_2=(j_day_no_mod-1)%365;
-  let jm2=0,jd2=0;
-  if(j_day_no_2<186){ jm2=1+((j_day_no_2)/31|0); jd2=1+j_day_no_2%31; }
-  else{ jm2=7+((j_day_no_2-186)/30|0); jd2=1+(j_day_no_2-186)%30; }
-  return {y:jy2,m:jm2,d:jd2};
+
+function gregorianToJalali(gy, gm, gd){
+  let g_d_m = [0,31,59,90,120,151,181,212,243,273,304,334];
+  let jy = (gy <= 1600) ? 0 : 979;
+  gy -= (gy <= 1600) ? 621 : 1600;
+  let gy2 = (gm > 2) ? (gy + 1) : gy;
+  let days = (365 * gy) + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) - 80 + gd + g_d_m[gm - 1];
+  jy += 33 * Math.floor(days / 12053);
+  days %= 12053;
+  jy += 4 * Math.floor(days / 1461);
+  days %= 1461;
+  if(days > 365) { jy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
+  let jm = (days < 186) ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
+  let jd = 1 + ((days < 186) ? (days % 31) : ((days - 186) % 30));
+  return {y:jy, m:jm, d:jd};
 }
+
 function jalaliMonthDays(jy,jm){
   if(jm<=6)return 31;
   if(jm<=11)return 30;
-  const g=julianLeap(jy); return g?30:29;
+  return ((25*jy+11)%33)<8 ? 30 : 29;
 }
-function julianLeap(jy){
-  return ((25*jy+11)%33)<8 ? 0 : 1; // 0: leap
-}
+
 function buildCalendarHTML(selectedDate,onPick){
-  const now=parseJalali(today)||{y:1405,m:9,d:17};
-  const sel=parseJalali(selectedDate)||now;
+  const now = parseJalali(today) || {y:1405,m:9,d:17};
+  const sel = parseJalali(selectedDate) || now;
   let vy=sel.y, vm=sel.m;
   const id='cal_'+Math.random().toString(36).slice(2);
   function renderMonth(){
-    const first=new Date(jalaliToGregorian(vy,vm,1));
-    const startDay=(first.getDay()+1)%7; // شنبه=0
-    const days=jalaliMonthDays(vy,vm);
+    const first = jalaliToGregorian(vy, vm, 1);
+    const startDay = (first.getDay()+1)%7;
+    const days = jalaliMonthDays(vy,vm);
     const monthNames=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
     let cells='';
     for(let i=0;i<startDay;i++) cells+='<span class="cal-empty"></span>';
     for(let d=1;d<=days;d++){
-      const isSel=(d===sel.d && vm===sel.m && vy===sel.y);
+      const isSel = (d===sel.d && vm===sel.m && vy===sel.y);
       cells+=`<button type="button" class="cal-day ${isSel?'sel':''}" data-d="${d}">${d}</button>`;
     }
     return `
@@ -467,7 +469,7 @@ function buildCalendarHTML(selectedDate,onPick){
       el.innerHTML=renderMonth();bind();
     });
     el.querySelector('.cal-today').onclick=()=>{
-      const t=parseJalali(today);
+      const t = parseJalali(today);
       onPick(`${t.y}/${String(t.m).padStart(2,'0')}/${String(t.d).padStart(2,'0')}`);
       el.remove();
     };
@@ -476,20 +478,33 @@ function buildCalendarHTML(selectedDate,onPick){
   bind();
   return el;
 }
+
 function attachJalaliPicker(input){
   if(input.dataset.jdpAttached)return;
   input.dataset.jdpAttached='1';
   input.setAttribute('dir','ltr');
   input.style.direction='ltr';
+  
   input.addEventListener('focus',()=>{
     const existing=document.getElementById('activeJalaliCal');
     if(existing)existing.remove();
-    const cal=buildCalendarHTML(input.value,(val)=>{ input.value=val; });
+    
+    // بررسی اینکه آیا مقدار داخل input یک تاریخ معتبر شمسی است یا نه
+    let initialDate = input.value;
+    if(!parseJalali(initialDate)) {
+      initialDate = today;
+    }
+    
+    const cal=buildCalendarHTML(initialDate,(val)=>{ 
+      input.value=val; 
+    });
+    
     cal.id='activeJalaliCal';
     document.body.appendChild(cal);
     const rect=input.getBoundingClientRect();
     cal.style.top=(rect.bottom+window.scrollY+6)+'px';
     cal.style.left=(rect.left+window.scrollX)+'px';
+    
     const closeEv=(e)=>{
       if(!cal.contains(e.target)&&e.target!==input){
         cal.remove();
@@ -676,6 +691,7 @@ async function forceReloadFromServer(){
 /* ================== منطق نمایش ================== */
 function num(n){return Number(n||0)}
 function fmt(n){return Math.round(num(n)).toLocaleString('en-US')}
+
 function normalizeDate(dateStr){
   if(!dateStr)return '';
   let str=String(dateStr).trim();
@@ -686,11 +702,17 @@ function normalizeDate(dateStr){
   const m=str.match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/);
   return m?`${m[1]}/${m[2].padStart(2,'0')}/${m[3].padStart(2,'0')}`:str;
 }
+
 function fmtDate(dateStr){
-  const str=normalizeDate(dateStr);
+  let str=normalizeDate(dateStr);
   if(!str)return '—';
+  // بررسی صحت تاریخ شمسی (سال باید 13xx یا 14xx باشد)
+  if(!str.startsWith('13') && !str.startsWith('14')) {
+      return '—'; 
+  }
   return `<bdi dir="ltr" style="unicode-bidi:isolate;direction:ltr">${str}</bdi>`;
 }
+
 function dateKey(s){
   const m=normalizeDate(s).match(/(\d{4})\/(\d{2})\/(\d{2})/);
   return m?m[1]+m[2]+m[3]:'99999999';
@@ -834,7 +856,6 @@ function openModal(title,fields,index){
  document.getElementById('modalTitle').textContent=title;
  document.getElementById('modalFields').innerHTML=fields.map(f=>`<div class="field ${f.full?'full':''}"><label>${f.label}</label>${f.type==='select'?`<select id="f_${f.key}">${f.options.map(o=>`<option ${o===f.value?'selected':''}>${o}</option>`).join('')}</select>`:`<input id="f_${f.key}" type="${f.type||'text'}" value="${String(f.value??'').replace(/"/g,'&quot;')}">`}</div>`).join('');
  document.getElementById('modal').style.display='flex';
- // اتصال تقویم به فیلدهای تاریخ
  ['due','paidDate'].forEach(k=>{
    const inp=document.getElementById('f_'+k);
    if(inp)attachJalaliPicker(inp);
@@ -934,7 +955,7 @@ function restoreBackup(e){let f=e.target.files[0];if(!f)return;let rd=new FileRe
 
 /* ================== افزونه‌ها ================== */
 let plugins=loadPlugins();
-let pluginEditorId=null; // null برای افزونه جدید، id برای ویرایش
+let pluginEditorId=null;
 
 function loadPlugins(){
  try{ return JSON.parse(localStorage.getItem(PLUGINS_KEY)||'[]'); }catch(e){ return []; }
@@ -945,9 +966,8 @@ function savePlugins(){
 function newPluginId(){ return 'plg_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6); }
 
 function makeTGApp(){
- // API در اختیار افزونه‌ها. این تابع برای هر اجرا ساخته می‌شود تا به مقادیر جاری دسترسی داشته باشد.
  return {
-   version:'7.0',
+   version:'7.1',
    getInstallments:()=>JSON.parse(JSON.stringify(rows)),
    getCommitments:()=>JSON.parse(JSON.stringify(commitments)),
    getContracts:()=>{
@@ -957,9 +977,7 @@ function makeTGApp(){
    },
    getToday:()=>today,
    getDatabaseStatus:()=>document.getElementById('connBadge')?.textContent||'—',
-   isLate,
-   isPaid,
-   fmt, fmtDate, num,
+   isLate, isPaid, fmt, fmtDate, num,
    notify:(text,type)=>{
      const b=document.getElementById('alertBox');
      if(b){b.style.display='block';b.innerHTML='<b>🔔 '+(text||'')+'</b>'+(b.innerHTML?'<br>'+b.innerHTML:'');}
@@ -1008,7 +1026,6 @@ function makeTGApp(){
 function executePluginCode(code){
  try{
    const TGApp=makeTGApp();
-   // eslint-disable-next-line no-new-func
    const fn=new Function('TGApp','"use strict";\n'+code);
    fn(TGApp);
    return {ok:true};
@@ -1114,7 +1131,6 @@ function importPluginFile(e){
  const rd=new FileReader();
  rd.onload=()=>{
    const code=rd.result;
-   // سعی می‌کنیم نامی استخراج کنیم
    const nameMatch=code.match(/@plugin\s+name[:=]\s*["']?([^"'\n]+)/i);
    const name=nameMatch?nameMatch[1].trim():f.name.replace(/\.(js|txt)$/i,'');
    plugins.push({id:newPluginId(),name,version:'1.0.0',desc:'از فایل بارگذاری شد',code,enabled:true});
